@@ -1,7 +1,7 @@
 // LQ Calculator – offline support.
 // Online, every file comes fresh from the network, so a new version shows up
 // at once. Offline, the copy saved on the last visit is used.
-const CACHE_NAME = 'lq-calculator-v2.0.0';
+const CACHE_NAME = 'lq-calculator-v2.1.0';
 const FILES = [
     './',
     './index.html',

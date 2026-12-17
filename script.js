@@ -5,13 +5,16 @@
  *   EQD2 = BED / (1 + 2 / (α/β))      d  dose per fraction in Gy
  *
  * Totals add the BED of every schedule that is switched on and convert the
- * sum to EQD2. Overall treatment time and recovery are not modelled.
+ * sum to EQD2. Two α/β ratios are worked out side by side.
+ * Overall treatment time and recovery are not modelled.
  */
 (function (global) {
   'use strict';
 
-  var SCHEDULES = 3;
-  var DEFAULT_ALPHA_BETA = 10;
+  var SCHEDULES = 4;            // at most
+  var ALWAYS_SHOWN = 2;         // the first two are always on the page
+  var PANELS = ['a', 'b'];      // the two α/β fields
+  var DEFAULT_RATIOS = [10, 3];
 
   /* ================================================================ model */
 
@@ -79,7 +82,7 @@
     };
   }
 
-  /** All schedules plus the totals over those that are switched on. */
+  /** All schedules for one α/β ratio, plus the totals over those that are switched on. */
   function compute(schedules, alphaBeta) {
     var rows = schedules.map(function (schedule) {
       var row = solve(schedule);
@@ -127,7 +130,7 @@
     return trimZeros(round(value, 2).toFixed(2));
   }
 
-  /** A scale end and a step that give four to six round intervals: 110 → 125 in steps of 25. */
+  /** A scale end and a step that give three to five round intervals: 110 → 125 in steps of 25. */
   function niceScale(top) {
     if (!(top > 0)) return { max: 100, step: 20 };
     var rough = top / 5;
@@ -139,39 +142,47 @@
     return { max: max, step: step };
   }
 
-  /* ================================================================= page */
+  /* ================================================================ state */
 
   function exampleState() {
-    var first = newSchedule(true);
-    first.text.n = '30';
-    first.text.d = '2';
-    var schedules = [first];
-    while (schedules.length < SCHEDULES) schedules.push(newSchedule(false));
-    return { alphaBeta: DEFAULT_ALPHA_BETA, abText: String(DEFAULT_ALPHA_BETA), schedules: schedules, pristine: true };
+    var schedules = [];
+    for (var i = 0; i < SCHEDULES; i++) schedules.push(newSchedule(i < ALWAYS_SHOWN));
+    schedules[0].text.n = '30';
+    schedules[0].text.d = '2';
+    return {
+      alphaBeta: DEFAULT_RATIOS.slice(),
+      abText: DEFAULT_RATIOS.map(String),
+      schedules: schedules,
+      pristine: true
+    };
   }
 
   /** Takes back a state saved by getState(); anything unexpected is ignored. */
   function restoreState(saved) {
-    if (!saved || saved.v !== 1 || !Array.isArray(saved.schedules) || saved.schedules.length !== SCHEDULES) return null;
-    if (!(saved.alphaBeta > 0)) return null;
+    if (!saved || !Array.isArray(saved.schedules) || !saved.schedules.length) return null;
+    var ratios = Array.isArray(saved.alphaBeta) ? saved.alphaBeta.slice(0, PANELS.length) : [saved.alphaBeta];
+    while (ratios.length < PANELS.length) ratios.push(DEFAULT_RATIOS[ratios.length]);
+    if (!ratios.every(function (ratio) { return typeof ratio === 'number' && isFinite(ratio) && ratio > 0; })) return null;
+
     var text = function (v) { return typeof v === 'string' ? v.replace(/[^0-9.,]/g, '').slice(0, 8) : ''; };
-    return {
-      alphaBeta: saved.alphaBeta,
-      abText: formatRatio(saved.alphaBeta),
-      pristine: !!saved.pristine,
-      schedules: saved.schedules.map(function (s, i) {
-        var t = (s && s.text) || {};
-        var a = (s && s.auto) || {};
-        return {
-          text: { n: text(t.n), d: text(t.d), D: text(t.D) },
-          lead: s && s.lead === 'D' ? 'D' : 'd',
-          auto: { d: !!a.d, D: !!a.D },
-          on: !s || s.on !== false,
-          shown: i === 0 || !!(s && s.shown)
-        };
-      })
-    };
+    var schedules = [];
+    for (var i = 0; i < SCHEDULES; i++) {
+      var s = saved.schedules[i];
+      if (!s) { schedules.push(newSchedule(i < ALWAYS_SHOWN)); continue; }
+      var t = s.text || {};
+      var a = s.auto || {};
+      schedules.push({
+        text: { n: text(t.n), d: text(t.d), D: text(t.D) },
+        lead: s.lead === 'D' ? 'D' : 'd',
+        auto: { d: !!a.d, D: !!a.D },
+        on: s.on !== false,
+        shown: i < ALWAYS_SHOWN || !!s.shown
+      });
+    }
+    return { alphaBeta: ratios, abText: ratios.map(formatRatio), schedules: schedules, pristine: !!saved.pristine };
   }
+
+  /* ================================================================= page */
 
   function start(saved) {
     var doc = global.document;
@@ -185,7 +196,11 @@
       return el;
     }
 
-    /* ---- schedules 2 and 3 are copies of the first one ---- */
+    function all(selector, root) {
+      return Array.prototype.slice.call((root || doc).querySelectorAll(selector));
+    }
+
+    /* ---- the other schedules are copies of the first one ---- */
     var firstArticle = doc.querySelector('.schedule[data-schedule="1"]');
     var articles = [firstArticle];
     for (var number = 2; number <= SCHEDULES; number++) {
@@ -198,79 +213,81 @@
     function renumber(article, number) {
       var swap = function (value) { return value.replace(/1$/, String(number)); };
       article.setAttribute('data-schedule', String(number));
-      article.setAttribute('aria-labelledby', swap(article.getAttribute('aria-labelledby')));
-      Array.prototype.forEach.call(article.querySelectorAll('.tag'), function (el) { el.remove(); });
-      Array.prototype.forEach.call(article.querySelectorAll('[id]'), function (el) { el.id = swap(el.id); });
-      Array.prototype.forEach.call(article.querySelectorAll('label[for]'), function (el) { el.htmlFor = swap(el.htmlFor); });
+      all('.tag', article).forEach(function (el) { el.remove(); });
+      all('[id]', article).forEach(function (el) { el.id = swap(el.id); });
+      all('label[for]', article).forEach(function (el) { el.htmlFor = swap(el.htmlFor); });
       ['aria-describedby', 'aria-labelledby'].forEach(function (name) {
-        Array.prototype.forEach.call(article.querySelectorAll('[' + name + ']'), function (el) {
-          el.setAttribute(name, el.getAttribute(name).split(' ').map(swap).join(' '));
+        [article].concat(all('[' + name + ']', article)).forEach(function (el) {
+          if (el.hasAttribute(name)) el.setAttribute(name, el.getAttribute(name).split(' ').map(swap).join(' '));
         });
       });
-      Array.prototype.forEach.call(article.querySelectorAll('[data-schedule]'), function (el) {
-        el.setAttribute('data-schedule', String(number));
-      });
+      all('[data-schedule]', article).forEach(function (el) { el.setAttribute('data-schedule', String(number)); });
       article.querySelector('h3').textContent = 'Schedule ' + number;
-      article.querySelector('.remove-schedule').hidden = false;
+      article.querySelector('.remove-schedule').hidden = number <= ALWAYS_SHOWN;
     }
 
-    var views = articles.map(function (el) {
+    var views = articles.map(function (el, index) {
+      var id = index + 1;
       return {
         el: el,
         n: el.querySelector('.num-n'),
         d: el.querySelector('.num-d'),
         D: el.querySelector('.num-D'),
         on: el.querySelector('.schedule-active'),
-        eqd2: el.querySelector('.val-E .figure'),
-        bed: el.querySelector('.val-B .figure'),
         note: el.querySelector('.note'),
-        nKeys: Array.prototype.slice.call(el.querySelectorAll('.fraction-btn')),
-        dKeys: Array.prototype.slice.call(el.querySelectorAll('.dose-per-fraction-btn'))
+        nKeys: all('.fraction-btn', el),
+        dKeys: all('.dose-per-fraction-btn', el),
+        out: PANELS.map(function (key) {
+          return { eqd2: doc.getElementById('eqd2-' + key + '-' + id), bed: doc.getElementById('bed-' + key + '-' + id) };
+        })
       };
     });
 
-    var abInput = doc.getElementById('custom-alpha-beta');
-    var presets = Array.prototype.slice.call(doc.querySelectorAll('.preset-btn'));
+    var panels = PANELS.map(function (key) {
+      return {
+        key: key,
+        el: doc.getElementById('panel-' + key),
+        input: doc.getElementById('alpha-beta-' + key),
+        presets: all('.preset-btn[data-panel="' + key + '"]'),
+        eqd2: doc.getElementById('total-eqd2-' + key),
+        bed: doc.getElementById('total-bed-' + key),
+        now: all('.ab-now-' + key),
+        mirrors: { eqd2: all('[data-mirror="total-eqd2-' + key + '"]'), bed: all('[data-mirror="total-bed-' + key + '"]') }
+      };
+    });
+
     var addButton = doc.getElementById('add-schedule');
     var exampleTag = doc.getElementById('example-tag');
     var summary = doc.getElementById('sr-summary');
-    var readout = doc.querySelector('.readout');
-    var out = {
-      eqd2: doc.getElementById('total-eqd2'),
-      bed: doc.getElementById('total-bed'),
-      dose: doc.getElementById('total-dose'),
-      fractions: doc.getElementById('total-fractions')
-    };
+    var dock = doc.querySelector('.dock');
+    var totalDose = doc.getElementById('total-dose');
+    var totalFractions = doc.getElementById('total-fractions');
+    var fractionWord = doc.getElementById('fraction-word');
 
-    /* ---- dose scale: EQD2 and physical dose on one axis ---- */
-    var scales = Array.prototype.map.call(doc.querySelectorAll('[data-scale]'), function (host) {
-      var bars = {};
-      host.textContent = '';
-      [['eqd2', 'EQD2'], ['phys', 'Physical dose']].forEach(function (pair) {
-        var bar = make('div', 'bar bar-' + pair[0]);
-        bars[pair[0]] = [];
-        for (var i = 1; i <= SCHEDULES; i++) {
-          var segment = make('span', 'seg seg-' + i, pair[0] === 'eqd2' ? String(i) : null);
-          bar.appendChild(segment);
-          bars[pair[0]].push(segment);
-        }
-        host.appendChild(make('span', 'scale-name', pair[1]));
-        host.appendChild(bar);
-      });
-      var axis = make('div', 'axis');
-      host.appendChild(axis);
-      return { host: host, bars: bars, axis: axis };
+    /* ---- dose scale: EQD2 at both ratios and the physical dose on one axis ---- */
+    var scale = { host: doc.getElementById('scale'), axis: doc.querySelector('#scale .axis'), bars: {} };
+    all('.bar', scale.host).forEach(function (bar) {
+      var name = bar.getAttribute('data-bar');
+      scale.bars[name] = [];
+      for (var i = 1; i <= SCHEDULES; i++) {
+        var segment = make('span', 'seg seg-' + i, name === 'phys' ? null : String(i));
+        bar.appendChild(segment);
+        scale.bars[name].push(segment);
+      }
     });
 
-    function drawScale(scale, result) {
-      var total = result.total;
-      var nice = niceScale(total.count ? Math.max(total.eqd2, total.dose) : 0);
-      result.rows.forEach(function (row, i) {
-        var eqd2Share = row.counted ? row.eqd2 / nice.max * 100 : 0;
-        var doseShare = row.counted ? row.D / nice.max * 100 : 0;
-        scale.bars.eqd2[i].style.width = eqd2Share + '%';
-        scale.bars.eqd2[i].classList.toggle('is-slim', eqd2Share < 7);
-        scale.bars.phys[i].style.width = doseShare + '%';
+    function drawScale(results) {
+      var total = results[0].total;
+      var top = 0;
+      if (total.count) top = Math.max.apply(null, results.map(function (r) { return r.total.eqd2; }).concat(total.dose));
+      var nice = niceScale(top);
+      results[0].rows.forEach(function (row, i) {
+        PANELS.forEach(function (key, p) {
+          var share = row.counted ? results[p].rows[i].eqd2 / nice.max * 100 : 0;
+          scale.bars[key][i].style.width = share + '%';
+          scale.bars[key][i].classList.toggle('is-slim', share < 7);
+        });
+        scale.bars.phys[i].style.width = (row.counted ? row.D / nice.max * 100 : 0) + '%';
       });
       var steps = Math.round(nice.max / nice.step);
       scale.axis.textContent = '';
@@ -281,13 +298,10 @@
         if (major) tick.appendChild(make('b', null, formatDose(k / 2 * nice.step) + (k === steps * 2 ? ' Gy' : '')));
         scale.axis.appendChild(tick);
       }
-      scale.host.setAttribute('aria-label', total.count
-        ? 'Dose scale from 0 to ' + formatDose(nice.max) + ' Gy. Total EQD2 ' + formatResult(total.eqd2) +
-          ' Gy, physical dose ' + formatDose(total.dose) + ' Gy.'
-        : 'Dose scale. No schedule is in the total yet.');
     }
 
     /* ---- helpers ---- */
+
     // an input is as wide as its number; an empty one stays wide enough to look like a blank
     function fit(input, blank) {
       var units = 0;
@@ -306,29 +320,34 @@
       state.pristine = false;
     }
 
-    function indexOf(node) {
+    function scheduleIndex(node) {
       var article = node.closest('.schedule');
       return article ? Number(article.getAttribute('data-schedule')) - 1 : -1;
     }
 
+    function panelIndex(node) {
+      return PANELS.indexOf(node.getAttribute('data-panel'));
+    }
+
     var summaryTimer = null;
-    function announce(result) {
+    function announce(results) {
       if (!summary) return;
       global.clearTimeout(summaryTimer);
       summaryTimer = global.setTimeout(function () {
-        var t = result.total;
-        summary.textContent = t.count
-          ? 'Total EQD2 ' + formatResult(t.eqd2) + ' gray, total BED ' + formatResult(t.bed) +
-            ' gray, at alpha beta ' + formatRatio(state.alphaBeta) + '.'
+        summary.textContent = results[0].total.count
+          ? results.map(function (result, p) {
+              return 'Total EQD2 ' + formatResult(result.total.eqd2) + ' gray and total BED ' + formatResult(result.total.bed) +
+                ' gray at alpha beta ' + formatRatio(state.alphaBeta[p]);
+            }).join('. ') + '.'
           : 'No schedule is in the total yet.';
       }, 700);
     }
 
     /* ---- drawing the page from the state ---- */
     function render() {
-      var result = compute(state.schedules, state.alphaBeta);
+      var results = state.alphaBeta.map(function (ratio) { return compute(state.schedules, ratio); });
 
-      result.rows.forEach(function (row, i) {
+      results[0].rows.forEach(function (row, i) {
         var schedule = state.schedules[i];
         var view = views[i];
         var follower = row.follower;
@@ -352,8 +371,11 @@
           fit(input, key === 'D' ? 2.5 : 2);
         });
 
-        view.eqd2.textContent = row.complete ? formatResult(row.eqd2) : '–';
-        view.bed.textContent = row.complete ? formatResult(row.bed) : '–';
+        view.out.forEach(function (out, p) {
+          var own = results[p].rows[i];
+          out.eqd2.textContent = own.complete ? formatResult(own.eqd2) : '–';
+          out.bed.textContent = own.complete ? formatResult(own.bed) : '–';
+        });
         view.note.textContent = row.issue || (row.complete && !schedule.on ? 'Not in the total.' : '');
         view.note.classList.toggle('is-problem', row.invalid.n || row.invalid.d || row.invalid.D);
         view.on.checked = schedule.on;
@@ -370,34 +392,41 @@
         });
       });
 
-      var total = result.total;
-      var has = total.count > 0;
-      out.eqd2.textContent = has ? formatResult(total.eqd2) : '–';
-      out.bed.textContent = has ? formatResult(total.bed) : '–';
-      out.dose.textContent = has ? formatDose(total.dose) : '–';
-      out.fractions.textContent = has ? String(total.fractions) : '–';
-      readout.classList.toggle('is-empty', !has);
-
-      var ratio = formatRatio(state.alphaBeta);
-      Array.prototype.forEach.call(doc.querySelectorAll('.ab-now'), function (el) { el.textContent = ratio; });
-      presets.forEach(function (button) {
-        button.setAttribute('aria-pressed', String(Number(button.getAttribute('data-value')) === state.alphaBeta));
+      var has = results[0].total.count > 0;
+      panels.forEach(function (panel, p) {
+        var total = results[p].total;
+        var eqd2Text = has ? formatResult(total.eqd2) : '–';
+        var bedText = has ? formatResult(total.bed) : '–';
+        var ratio = formatRatio(state.alphaBeta[p]);
+        panel.eqd2.textContent = eqd2Text;
+        panel.bed.textContent = bedText;
+        panel.mirrors.eqd2.forEach(function (el) { el.textContent = eqd2Text; });
+        panel.mirrors.bed.forEach(function (el) { el.textContent = bedText; });
+        panel.now.forEach(function (el) { el.textContent = ratio; });
+        panel.presets.forEach(function (button) {
+          button.setAttribute('aria-pressed', String(Number(button.getAttribute('data-value')) === state.alphaBeta[p]));
+        });
+        if (panel.input.value !== state.abText[p]) panel.input.value = state.abText[p];
+        fit(panel.input, 2);
       });
-      if (abInput.value !== state.abText) abInput.value = state.abText;
-      fit(abInput, 2);
+
+      totalDose.textContent = has ? formatDose(results[0].total.dose) : '–';
+      totalFractions.textContent = has ? String(results[0].total.fractions) : '–';
+      fractionWord.textContent = results[0].total.fractions === 1 ? 'fraction' : 'fractions';
+      doc.documentElement.classList.toggle('has-no-total', !has);
 
       addButton.parentNode.hidden = state.schedules.every(function (s) { return s.shown; });
       if (exampleTag) exampleTag.hidden = !state.pristine;
 
-      scales.forEach(function (scale) { drawScale(scale, result); });
-      announce(result);
+      drawScale(results);
+      announce(results);
       firstPaint = false;
     }
 
-    function setAlphaBeta(value) {
-      state.alphaBeta = value;
-      state.abText = formatRatio(value);
-      abInput.removeAttribute('aria-invalid');
+    function setAlphaBeta(p, value) {
+      state.alphaBeta[p] = value;
+      state.abText[p] = formatRatio(value);
+      panels[p].input.removeAttribute('aria-invalid');
       touch();
       render();
     }
@@ -406,46 +435,50 @@
     doc.addEventListener('input', function (event) {
       var input = event.target;
       if (!input.classList) return;
+      var isNumber = input.classList.contains('num');
+      var isRatio = input.classList.contains('ab-input');
+      if (!isNumber && !isRatio) return;
+
       var clean = input.value.replace(/[^0-9.,]/g, '');
-      if (input.classList.contains('num')) {
-        var schedule = state.schedules[indexOf(input)];
+      if (clean !== input.value) input.value = clean;
+
+      if (isNumber) {
+        var schedule = state.schedules[scheduleIndex(input)];
         var key = input.classList.contains('num-n') ? 'n' : input.classList.contains('num-d') ? 'd' : 'D';
-        if (clean !== input.value) input.value = clean;
         schedule.text[key] = clean;
         if (key !== 'n') {
           schedule.lead = key;
           schedule.auto[key] = false;
         }
-        touch();
-        render();
-      } else if (input === abInput) {
-        if (clean !== input.value) input.value = clean;
-        state.abText = clean;
+      } else {
+        var p = panelIndex(input);
         var ratio = parseNumber(clean);
-        if (ratio.ok) state.alphaBeta = ratio.value;
-        if (ratio.malformed) abInput.setAttribute('aria-invalid', 'true');
-        else abInput.removeAttribute('aria-invalid');
-        touch();
-        render();
+        state.abText[p] = clean;
+        if (ratio.ok) state.alphaBeta[p] = ratio.value;
+        if (ratio.malformed) input.setAttribute('aria-invalid', 'true');
+        else input.removeAttribute('aria-invalid');
       }
+      touch();
+      render();
     });
 
     doc.addEventListener('focusout', function (event) {
       var input = event.target;
       if (!input.classList) return;
-      if (input === abInput) {
+      if (input.classList.contains('ab-input')) {
         // an empty or unreadable entry falls back to the ratio that is in use
-        setTimeout(function () {
-          if (doc.activeElement === abInput) return;
-          state.abText = formatRatio(state.alphaBeta);
-          abInput.removeAttribute('aria-invalid');
+        var p = panelIndex(input);
+        global.setTimeout(function () {
+          if (doc.activeElement === input) return;
+          state.abText[p] = formatRatio(state.alphaBeta[p]);
+          input.removeAttribute('aria-invalid');
           render();
         }, 0);
         return;
       }
       if (input.classList.contains('num') && !input.classList.contains('num-n')) {
         // a dose field left empty hands the lead back to the other dose field
-        var schedule = state.schedules[indexOf(input)];
+        var schedule = state.schedules[scheduleIndex(input)];
         var key = input.classList.contains('num-d') ? 'd' : 'D';
         var other = key === 'd' ? 'D' : 'd';
         if (schedule.lead === key && parseNumber(schedule.text[key]).empty &&
@@ -459,7 +492,7 @@
 
     doc.addEventListener('focusin', function (event) {
       var input = event.target;
-      if (input.classList && (input.classList.contains('num') || input === abInput)) {
+      if (input.classList && (input.classList.contains('num') || input.classList.contains('ab-input'))) {
         global.requestAnimationFrame(function () {
           if (doc.activeElement === input) { try { input.select(); } catch (error) { /* not selectable */ } }
         });
@@ -468,9 +501,18 @@
 
     /* ---- buttons ---- */
     doc.addEventListener('click', function (event) {
-      var button = event.target.closest && event.target.closest('button');
+      var target = event.target;
+      var line = target.closest && target.closest('.dock-line');
+      if (line) {
+        // the docked summary leads to its α/β field
+        var goal = doc.getElementById(line.getAttribute('data-goto'));
+        if (goal) goal.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        return;
+      }
+
+      var button = target.closest && target.closest('button');
       if (!button) return;
-      var i = indexOf(button);
+      var i = scheduleIndex(button);
       var schedule = i >= 0 ? state.schedules[i] : null;
 
       if (button.classList.contains('fraction-btn')) {
@@ -480,9 +522,10 @@
         schedule.lead = 'd';
         schedule.auto.d = false;
       } else if (button.classList.contains('preset-btn')) {
-        setAlphaBeta(Number(button.getAttribute('data-value')));
+        setAlphaBeta(panelIndex(button), Number(button.getAttribute('data-value')));
         return;
       } else if (button.classList.contains('remove-schedule')) {
+        if (i < ALWAYS_SHOWN) return;
         state.schedules[i] = newSchedule(false);
         touch();
         render();
@@ -497,7 +540,7 @@
         views[next].n.focus();
         return;
       } else if (button.id === 'clear-all') {
-        state.schedules = state.schedules.map(function (s, index) { return newSchedule(index === 0); });
+        state.schedules = state.schedules.map(function (s, index) { return newSchedule(index < ALWAYS_SHOWN); });
         touch();
         render();
         views[0].n.focus();
@@ -512,19 +555,20 @@
     doc.addEventListener('change', function (event) {
       var box = event.target;
       if (!box.classList || !box.classList.contains('schedule-active')) return;
-      state.schedules[indexOf(box)].on = box.checked;
+      state.schedules[scheduleIndex(box)].on = box.checked;
       touch();
       render();
     });
 
     doc.addEventListener('keydown', function (event) {
       var target = event.target;
-      if (event.key === 'Enter' && target.classList && (target.classList.contains('num') || target === abInput)) {
+      if (event.key === 'Enter' && target.classList &&
+          (target.classList.contains('num') || target.classList.contains('ab-input'))) {
         target.blur();
         return;
       }
-      // Ctrl/Cmd + 1, 2, 3 switch a schedule in or out of the total
-      if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && /^[1-3]$/.test(event.key)) {
+      // Ctrl/Cmd + 1 … 4 switch a schedule in or out of the total
+      if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && /^[1-9]$/.test(event.key)) {
         var schedule = state.schedules[Number(event.key) - 1];
         if (schedule && schedule.shown) {
           event.preventDefault();
@@ -535,12 +579,12 @@
       }
     });
 
-    /* ---- room for the docked totals on small screens ---- */
+    /* ---- room for the docked summary on small screens ---- */
     function reserveDock() {
-      var docked = global.getComputedStyle(readout).position === 'fixed';
-      doc.documentElement.style.setProperty('--dock-h', docked ? readout.offsetHeight + 'px' : '0px');
+      var docked = dock && global.getComputedStyle(dock).display !== 'none';
+      doc.documentElement.style.setProperty('--dock-h', docked ? dock.offsetHeight + 'px' : '0px');
     }
-    if (global.ResizeObserver) new global.ResizeObserver(reserveDock).observe(readout);
+    if (dock && global.ResizeObserver) new global.ResizeObserver(reserveDock).observe(dock);
     global.addEventListener('resize', reserveDock);
 
     render();
@@ -550,8 +594,8 @@
     return {
       getState: function () {
         return {
-          v: 1,
-          alphaBeta: state.alphaBeta,
+          v: 2,
+          alphaBeta: state.alphaBeta.slice(),
           pristine: state.pristine,
           schedules: state.schedules.map(function (s) {
             return { text: { n: s.text.n, d: s.text.d, D: s.text.D }, lead: s.lead, auto: { d: s.auto.d, D: s.auto.D }, on: s.on, shown: s.shown };
@@ -565,7 +609,7 @@
   var api = {
     bed: bed, eqd2: eqd2, parseNumber: parseNumber, newSchedule: newSchedule, solve: solve, compute: compute,
     round: round, formatDose: formatDose, formatResult: formatResult, formatRatio: formatRatio, niceScale: niceScale,
-    start: start
+    exampleState: exampleState, restoreState: restoreState, start: start
   };
   if (typeof module === 'object' && module.exports) module.exports = api;
   global.LQ = api;
