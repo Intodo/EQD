@@ -1,721 +1,1365 @@
-/* Reset and base styles */
-* {
-    margin: 0;
-    padding: 0;
+/* ==========================================================================
+   LQ Calculator
+   A dose worksheet set in DIN-style lettering. Ink is what you enter, blue is
+   what the calculator works out, and one dark panel carries the totals.
+   ========================================================================== */
+
+@font-face {
+    font-family: "Barlow Semi Condensed";
+    src: url("fonts/barlow-semi-condensed-400.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Barlow Semi Condensed";
+    src: url("fonts/barlow-semi-condensed-500.woff2") format("woff2");
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Barlow Semi Condensed";
+    src: url("fonts/barlow-semi-condensed-600.woff2") format("woff2");
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* Symbols of the formula (α/β, D, d) are set like in a textbook */
+@font-face {
+    font-family: "STIX Two Text";
+    src: url("fonts/stix-two-text-italic-latin.woff2") format("woff2");
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+2000-206F, U+2212;
+}
+
+@font-face {
+    font-family: "STIX Two Text";
+    src: url("fonts/stix-two-text-italic-greek.woff2") format("woff2");
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+    unicode-range: U+0370-03FF;
+}
+
+/* ------------------------------------------------------------------ tokens */
+
+:root {
+    color-scheme: light;
+
+    --paper: #f1f4f8;        /* page */
+    --sheet: #ffffff;        /* worksheet */
+    --ink: #0b1b33;          /* what you enter */
+    --ink-soft: #4a5c77;     /* labels */
+    --rule: #d5dde8;
+    --rule-strong: #7c8ea8;
+    --calc: #0a5fe0;         /* what the calculator works out */
+    --calc-wash: #dbe9fd;
+    --calc-mid: #5f98ed;
+    --calc-pale: #a9c8f6;
+    --bad: #b8322a;
+
+    --pool: #06142a;         /* the totals panel */
+    --pool-raised: #0f2545;
+    --pool-rule: #223d66;
+    --pool-ink: #edf4fe;
+    --pool-soft: #a6b9d5;
+    --glow: #66baff;
+    --glow-mid: #3f92de;
+    --glow-low: #2d6cae;
+    --pool-shadow: 0 -10px 30px rgba(6, 20, 42, 0.18);
+
+    --font-ui: "Barlow Semi Condensed", "Barlow", "DIN Alternate", "Bahnschrift", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
+    --font-math: "STIX Two Text", "STIX Two Math", "Cambria Math", "Times New Roman", serif;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        color-scheme: dark;
+
+        --paper: #050b15;
+        --sheet: #0a1526;
+        --ink: #e8f0fb;
+        --ink-soft: #97a9c3;
+        --rule: #1b2c46;
+        --rule-strong: #5a7093;
+        --calc: #6cbdff;
+        --calc-wash: #12305a;
+        --calc-mid: #3f8fd8;
+        --calc-pale: #2a639f;
+        --bad: #ff9486;
+
+        --pool: #0c2040;
+        --pool-raised: #163158;
+        --pool-rule: #2b4a78;
+        --pool-ink: #edf4fe;
+        --pool-soft: #abbdd8;
+        --glow: #7cc6ff;
+        --glow-mid: #4a9be4;
+        --glow-low: #3273b6;
+        --pool-shadow: 0 -10px 30px rgba(0, 0, 0, 0.5);
+    }
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --paper: #050b15;
+    --sheet: #0a1526;
+    --ink: #e8f0fb;
+    --ink-soft: #97a9c3;
+    --rule: #1b2c46;
+    --rule-strong: #5a7093;
+    --calc: #6cbdff;
+    --calc-wash: #12305a;
+    --calc-mid: #3f8fd8;
+    --calc-pale: #2a639f;
+    --bad: #ff9486;
+
+    --pool: #0c2040;
+    --pool-raised: #163158;
+    --pool-rule: #2b4a78;
+    --pool-ink: #edf4fe;
+    --pool-soft: #abbdd8;
+    --glow: #7cc6ff;
+    --glow-mid: #4a9be4;
+    --glow-low: #3273b6;
+    --pool-shadow: 0 -10px 30px rgba(0, 0, 0, 0.5);
+}
+
+/* -------------------------------------------------------------------- base */
+
+*,
+*::before,
+*::after {
     box-sizing: border-box;
 }
 
+[hidden] {
+    display: none !important;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-padding-bottom: calc(var(--dock-h, 0px) + 20px);
+}
+
 body {
-    font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    min-height: 100vh;
-    color: #333;
-    line-height: 1.6;
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 1.0625rem/1.45 var(--font-ui);
+    font-variant-numeric: tabular-nums lining-nums;
+    -webkit-font-smoothing: antialiased;
 }
 
-.container {
-    max-width: 1200px;
-    margin: 0 auto;
+h1,
+h2,
+h3,
+p,
+dl,
+dd {
+    margin: 0;
+}
+
+button,
+input {
+    font: inherit;
+    color: inherit;
+}
+
+button {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+var {
+    font-family: var(--font-math);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.06em;
+}
+
+sub {
+    position: relative;
+    top: 0.3em;
+    font-size: 0.68em;
+    font-weight: 500;
+    line-height: 0;
+    vertical-align: baseline;
+}
+
+:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+}
+
+.vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
     padding: 0;
-    min-height: 100vh;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ------------------------------------------------------------------- shell */
+
+.app {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding:
+        env(safe-area-inset-top, 0px)
+        max(12px, env(safe-area-inset-right, 0px))
+        calc(var(--dock-h, 0px) + 24px)
+        max(12px, env(safe-area-inset-left, 0px));
+}
+
+.masthead {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px 24px;
+    padding: 16px 4px 14px;
 }
 
-/* Header styles */
-.app-header {
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-    padding: 0.3rem;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-}
-
-.header-content {
+.brand {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    max-width: 1200px;
-    margin: 0 auto;
+    gap: 10px;
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.1;
 }
 
-.app-icon {
-    flex-shrink: 0;
-}
-
-.icon-circle {
+.brand-mark {
+    flex: none;
     width: 32px;
     height: 32px;
-    background: linear-gradient(135deg, #667eea, #764ba2);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
 }
 
-.icon-text {
-    color: white;
-    font-weight: 700;
-    font-size: 0.8rem;
+.brand-line {
+    color: var(--ink-soft);
+    font-size: 1rem;
 }
 
-.app-title h1 {
-    color: #333;
-    font-size: 0.9rem;
-    font-weight: 700;
-    margin-bottom: 0.05rem;
+.noscript {
+    margin: 0 0 16px;
+    padding: 12px 16px;
+    border: 1px solid var(--bad);
+    border-radius: 10px;
+    color: var(--bad);
 }
 
-.app-title p {
-    color: #666;
-    font-size: 0.6rem;
-    font-weight: 400;
-}
-
-/* Main content */
-.main-content {
-    flex: 1;
-    padding: 0.3rem;
-    max-width: 1200px;
-    margin: 0 auto;
-    width: 100%;
-}
-
-.calculator-section {
-    background: white;
-    border-radius: 8px;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-    overflow: hidden;
-    margin-bottom: 0.5rem;
-}
-
-.section-header {
-    background: linear-gradient(135deg, #667eea, #764ba2);
-    color: white;
-    padding: 0.5rem;
-    text-align: center;
-}
-
-.section-header h2 {
-    font-size: 0.9rem;
-    font-weight: 600;
-    margin-bottom: 0.15rem;
-}
-
-.section-header p {
-    opacity: 0.9;
-    font-size: 0.6rem;
-}
-
-/* Alpha/Beta section */
-.alpha-beta-section {
-    padding: 0.5rem;
-    border-bottom: 1px solid #eee;
-}
-
-.alpha-beta-section h3 {
-    color: #333;
-    font-size: 0.8rem;
-    font-weight: 600;
-    margin-bottom: 0.3rem;
-}
-
-.alpha-beta-controls {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-}
-
-.preset-buttons {
-    display: flex;
-    gap: 0.2rem;
-    flex-wrap: wrap;
-}
-
-.preset-btn {
-    background: #f8f9fa;
-    border: 2px solid #e9ecef;
-    border-radius: 4px;
-    padding: 0.3rem 0.4rem;
-    font-size: 0.6rem;
-    font-weight: 500;
-    color: #495057;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    flex: 1;
-    min-width: 60px;
-}
-
-.preset-btn:hover {
-    background: #e9ecef;
-    border-color: #dee2e6;
-}
-
-.preset-btn.active {
-    background: linear-gradient(135deg, #667eea, #764ba2);
-    border-color: #667eea;
-    color: white;
-}
-
-.custom-input {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-}
-
-.custom-input label {
-    font-weight: 500;
-    color: #333;
-    white-space: nowrap;
-    font-size: 0.7rem;
-}
-
-.custom-input input {
-    flex: 1;
-    min-width: 100px;
-    padding: 0.4rem;
-    border: 2px solid #e9ecef;
-    border-radius: 6px;
-    font-size: 0.7rem;
-    transition: border-color 0.2s ease;
-}
-
-.custom-input input:focus {
-    outline: none;
-    border-color: #667eea;
-}
-
-/* Fraction preset buttons */
-.fraction-presets {
-    display: flex;
-    gap: 0.15rem;
-    flex-wrap: wrap;
-    margin-bottom: 0.2rem;
-}
-
-.fraction-btn {
-    background: #e9ecef;
-    border: 1px solid #dee2e6;
-    border-radius: 3px;
-    padding: 0.15rem 0.3rem;
-    font-size: 0.5rem;
-    font-weight: 500;
-    color: #495057;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    min-width: 20px;
-    text-align: center;
-}
-
-.fraction-btn:hover {
-    background: #dee2e6;
-    border-color: #adb5bd;
-}
-
-.fraction-btn.active {
-    background: #667eea;
-    border-color: #667eea;
-    color: white;
-}
-
-/* Dose per fraction preset buttons */
-.dose-per-fraction-presets {
-    display: flex;
-    gap: 0.1rem;
-    flex-wrap: wrap;
-    margin-bottom: 0.2rem;
-}
-
-.dose-per-fraction-btn {
-    background: #e9ecef;
-    border: 1px solid #dee2e6;
-    border-radius: 3px;
-    padding: 0.1rem 0.2rem;
-    font-size: 0.45rem;
-    font-weight: 500;
-    color: #495057;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    min-width: 18px;
-    text-align: center;
-}
-
-.dose-per-fraction-btn:hover {
-    background: #dee2e6;
-    border-color: #adb5bd;
-}
-
-.dose-per-fraction-btn.active {
-    background: #28a745;
-    border-color: #28a745;
-    color: white;
-}
-
-/* Schedules section */
-.schedules-section {
-    padding: 0.5rem;
-    border-bottom: 1px solid #eee;
-}
-
-.schedules-section h3 {
-    color: #333;
-    font-size: 0.8rem;
-    font-weight: 600;
-    margin-bottom: 0.3rem;
-}
-
-.schedules-container {
+.bench {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 0.3rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
 }
 
-.schedule-card {
-    background: #f8f9fa;
-    border: 2px solid #e9ecef;
-    border-radius: 6px;
-    padding: 0.5rem;
-    transition: all 0.2s ease;
+/* ------------------------------------------------------------------- sheet */
+
+.sheet {
+    container-type: inline-size;
+    padding: 2px 14px 14px;
+    background: var(--sheet);
+    border: 1px solid var(--rule);
+    border-radius: 16px;
 }
 
-.schedule-card:hover {
-    border-color: #667eea;
-    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.1);
+.sheet-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 4px 16px;
+    padding: 14px 0;
 }
 
-.schedule-card.active {
-    border-color: #667eea;
-    background: rgba(102, 126, 234, 0.05);
+.sheet-head h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.2;
 }
 
-.schedule-header {
+.sheet-hint {
+    grid-column: 1 / -1;
+    max-width: 64ch;
+    color: var(--ink-soft);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+}
+
+.link-button {
+    margin: -6px -4px;
+    padding: 6px 4px;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--ink-soft);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.2;
+    text-decoration: underline;
+    text-decoration-color: var(--rule-strong);
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+/* ---------------------------------------------------------------- schedule */
+
+.schedule {
+    padding: 10px 0 18px;
+    border-top: 1px solid var(--rule);
+}
+
+.schedule-head {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    margin-bottom: 0.3rem;
+    gap: 12px;
+    min-height: 36px;
+    margin-bottom: 6px;
 }
 
-.schedule-header h4 {
-    color: #333;
-    font-size: 0.7rem;
+.schedule-head h3 {
+    font-size: 1.0625rem;
     font-weight: 600;
 }
 
-/* Checkbox styles */
-.checkbox-container {
-    display: flex;
-    align-items: center;
-    gap: 0.3rem;
-    cursor: pointer;
-    font-size: 0.7rem;
-    color: #666;
+.tag {
+    padding: 4px 9px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    color: var(--ink-soft);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1;
 }
 
-.checkbox-container input[type="checkbox"] {
+.switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    margin-left: auto;
+    color: var(--ink-soft);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.switch input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+}
+
+.switch-track {
+    position: relative;
+    flex: none;
+    width: 34px;
+    height: 20px;
+    border-radius: 999px;
+    background: var(--rule-strong);
+    transition: background-color 0.15s;
+}
+
+.switch-track::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--sheet);
+    transition: transform 0.15s;
+}
+
+.switch input:checked + .switch-track {
+    background: var(--ink);
+}
+
+.switch input:checked + .switch-track::after {
+    transform: translateX(14px);
+}
+
+.switch input:focus-visible + .switch-track {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+}
+
+/* The display line: fractions × dose per fraction = total dose, then what it is worth.
+   Every number sits in a cell under its label; a line that grows too long wraps cell by cell. */
+
+.rx {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    align-items: last baseline;
+    gap: 8px;
+}
+
+.cell {
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-areas:
+        ".  lab"
+        "op val";
+    column-gap: 8px;
+    row-gap: 4px;
+    align-items: baseline;
+}
+
+.cell-n,
+.cell-E,
+.cell-B {
+    grid-template-columns: auto;
+    grid-template-areas:
+        "lab"
+        "val";
+}
+
+.cell > .lab { grid-area: lab; }
+.cell > .op { grid-area: op; }
+.cell > .num,
+.cell > .measure,
+.cell > .val { grid-area: val; }
+
+.lab {
+    align-self: end;
+    color: var(--ink-soft);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.2;
+}
+
+.measure {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+}
+
+.unit {
+    color: var(--ink-soft);
+    font-size: 1.0625rem;
+    font-weight: 500;
+}
+
+.op {
+    min-width: 14px;
+    color: var(--ink-soft);
+    font-size: clamp(1.125rem, 5.4vw, 1.625rem);
+    font-weight: 400;
+    line-height: 1;
+    text-align: center;
+}
+
+.cell-d .op {
+    font-size: clamp(1.3125rem, 6.2vw, 1.875rem);
+}
+
+.num {
+    box-sizing: content-box;
+    flex: none;
+    width: 2.2ch;
+    min-width: 1ch;
+    margin: 0;
+    padding: 1px 3px;
+    border: 0;
+    border-bottom: 2px solid var(--rule-strong);
+    border-radius: 5px 5px 0 0;
+    background: transparent;
+    color: var(--ink);
+    font: 600 clamp(1.375rem, 7.4vw, 2.125rem)/1.12 var(--font-ui);
+    font-variant-numeric: tabular-nums lining-nums;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: border-color 0.15s, background-color 0.15s;
+}
+
+.num:focus {
+    outline: none;
+    background: var(--paper);
+    border-bottom-color: var(--ink);
+}
+
+.num:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 0;
+    border-radius: 5px;
+}
+
+.num.is-calculated {
+    color: var(--calc);
+    border-bottom-color: var(--calc);
+    border-bottom-style: dotted;
+}
+
+.num[aria-invalid="true"] {
+    color: var(--bad);
+    border-bottom-color: var(--bad);
+    border-bottom-style: solid;
+}
+
+.num.is-fresh {
+    animation: fresh 0.5s ease-out;
+}
+
+@keyframes fresh {
+    from { background-color: var(--calc-wash); }
+    to { background-color: transparent; }
+}
+
+.result {
+    flex: 1 0 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 28px;
+    margin-top: 4px;
+}
+
+.result .cell {
+    grid-template-columns: auto auto;
+    grid-template-areas: "lab val";
+}
+
+.result .lab {
+    align-self: baseline;
+}
+
+.val {
+    color: var(--calc);
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+}
+
+.val .unit {
+    color: inherit;
+    font-size: 0.9375rem;
+}
+
+/* nothing to show yet: a quiet dash without a unit */
+
+.schedule:not(.is-complete) .val {
+    color: var(--ink-soft);
+}
+
+.schedule:not(.is-complete) .val .unit,
+.readout.is-empty .totals .unit {
     display: none;
 }
 
-.checkmark {
-    width: 16px;
-    height: 16px;
-    background: white;
-    border: 2px solid #ddd;
-    border-radius: 3px;
-    position: relative;
-    transition: all 0.2s ease;
+.readout.is-empty .hero-value {
+    color: var(--pool-soft);
 }
 
-.checkbox-container input[type="checkbox"]:checked + .checkmark {
-    background: #667eea;
-    border-color: #667eea;
+.note {
+    margin-top: 6px;
+    color: var(--ink-soft);
+    font-size: 0.875rem;
+    line-height: 1.3;
 }
 
-.checkbox-container input[type="checkbox"]:checked + .checkmark::after {
-    content: '✓';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    color: white;
-    font-size: 10px;
-    font-weight: bold;
+.note:empty {
+    display: none;
 }
 
-.schedule-inputs {
+.note.is-problem {
+    color: var(--bad);
+}
+
+/* The keypad: common values, one tap each */
+
+.keypad {
     display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-}
-
-.input-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-}
-
-.input-group label {
-    font-size: 0.6rem;
-    font-weight: 500;
-    color: #555;
-}
-
-.input-group input {
-    padding: 0.3rem;
-    border: 2px solid #e9ecef;
-    border-radius: 4px;
-    font-size: 0.6rem;
-    transition: border-color 0.2s ease;
-}
-
-.input-group input:focus {
-    outline: none;
-    border-color: #667eea;
-}
-
-/* Calculation section */
-.calculation-section {
-    padding: 0.75rem;
-}
-
-.calculate-button {
-    width: 100%;
-    background: linear-gradient(135deg, #667eea, #764ba2);
-    color: white;
-    border: none;
-    border-radius: 8px;
-    padding: 0.6rem 1rem;
-    font-size: 0.9rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    margin-bottom: 0.75rem;
-    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
-}
-
-.calculate-button:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
-}
-
-.calculate-button:active {
-    transform: translateY(0);
-}
-
-/* Results section */
-.results-container {
-    background: #f8f9fa;
-    border-radius: 8px;
-    padding: 0.75rem;
-    border: 1px solid #e9ecef;
-}
-
-.results-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 0.75rem;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 12px 28px;
+    margin-top: 14px;
 }
 
-.results-header h3 {
-    color: #333;
-    font-size: 0.9rem;
-    font-weight: 600;
-}
-
-.alpha-beta-display {
-    background: white;
-    padding: 0.3rem 0.6rem;
-    border-radius: 6px;
-    border: 1px solid #e9ecef;
-    font-weight: 500;
-    color: #667eea;
-    font-size: 0.7rem;
-}
-
-.results-grid {
+.keys {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 0.75rem;
+    gap: 6px;
+    min-width: 0;
 }
 
-.result-card {
-    background: white;
-    border-radius: 8px;
-    padding: 0.75rem;
-    border: 1px solid #e9ecef;
+.keys-n {
+    flex: 7 1 236px;
+    max-width: 350px;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
 }
 
-.result-card h4 {
-    color: #333;
-    font-size: 0.8rem;
-    font-weight: 600;
-    margin-bottom: 0.5rem;
-    padding-bottom: 0.25rem;
-    border-bottom: 2px solid #f8f9fa;
+.keys-d {
+    flex: 12 1 100%;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
-.results-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-}
-
-.result-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0.4rem;
-    background: #f8f9fa;
-    border-radius: 6px;
-    border-left: 3px solid #667eea;
-}
-
-.result-label {
+.keys-cap {
+    grid-column: 1 / -1;
+    margin-bottom: -2px;
+    color: var(--ink-soft);
+    font-size: 0.8125rem;
     font-weight: 500;
-    color: #555;
-    font-size: 0.7rem;
+    line-height: 1.2;
 }
 
-.result-value {
+.key {
+    min-width: 0;
+    height: 40px;
+    padding: 0 2px;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: var(--sheet);
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.12s, border-color 0.12s, color 0.12s;
+}
+
+.key[aria-pressed="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--sheet);
+}
+
+/* A schedule that is switched out of the total goes grey but stays readable */
+
+.schedule.is-off h3,
+.schedule.is-off .num,
+.schedule.is-off .val {
+    color: var(--ink-soft);
+}
+
+.schedule.is-off .num {
+    border-bottom-color: var(--rule-strong);
+}
+
+.schedule.is-off .key[aria-pressed="true"] {
+    background: var(--ink-soft);
+    border-color: var(--ink-soft);
+}
+
+.schedule-add {
+    padding-top: 14px;
+    border-top: 1px solid var(--rule);
+}
+
+.add-button {
+    width: 100%;
+    height: 48px;
+    border: 1.5px dashed var(--rule-strong);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.12s;
+}
+
+.add-button::before {
+    content: "+";
+    margin-right: 8px;
+    font-size: 1.2em;
+    font-weight: 400;
+}
+
+@media (hover: hover) {
+    .link-button:hover {
+        color: var(--ink);
+        text-decoration-color: currentColor;
+    }
+
+    .num:hover {
+        border-bottom-color: var(--ink-soft);
+    }
+
+    .key:hover {
+        border-color: var(--rule-strong);
+        background: var(--paper);
+    }
+
+    .key[aria-pressed="true"]:hover {
+        border-color: var(--ink);
+        background: var(--ink);
+    }
+
+    .add-button:hover {
+        background: var(--paper);
+    }
+
+    .preset-btn:hover {
+        border-color: var(--pool-soft);
+    }
+}
+
+/* A wider sheet lines the dose keys up in one row … */
+
+@container (min-width: 520px) {
+    .keys-d {
+        flex-basis: 410px;
+        max-width: 600px;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+}
+
+/* … and a still wider one reads as a single line, entry on the left, result on the right */
+
+@container (min-width: 680px) {
+    .rx {
+        column-gap: 10px;
+    }
+
+    .result {
+        flex: 0 1 auto;
+        align-items: flex-end;
+        align-items: last baseline;
+        gap: 26px;
+        margin-top: 0;
+        margin-left: auto;
+    }
+
+    .result .cell {
+        grid-template-columns: auto;
+        grid-template-areas:
+            "lab"
+            "val";
+        justify-items: end;
+    }
+
+    .result .lab {
+        align-self: end;
+    }
+
+    .num {
+        font-size: 2.5rem;
+    }
+
+    .val {
+        padding-bottom: 3px;
+        font-size: 2.125rem;
+        line-height: 1.12;
+    }
+
+    .val .unit,
+    .rx .unit {
+        font-size: 1.125rem;
+    }
+
+    .op {
+        min-width: 22px;
+        font-size: 1.75rem;
+    }
+
+    .cell-d .op {
+        font-size: 2rem;
+    }
+
+    .key {
+        height: 36px;
+        font-size: 0.9375rem;
+    }
+
+    .keys {
+        gap: 4px;
+    }
+}
+
+@media (pointer: coarse) {
+    .key {
+        height: 42px;
+        font-size: 1rem;
+    }
+}
+
+/* ----------------------------------------------------------------- readout */
+
+.readout {
+    display: grid;
+    gap: 22px;
+    padding: 22px 24px 24px;
+    background: var(--pool);
+    border: 1px solid var(--pool-rule);
+    border-radius: 18px;
+    color: var(--pool-ink);
+}
+
+.readout :focus-visible {
+    outline-color: var(--pool-ink);
+}
+
+.readout .unit {
+    color: inherit;
+}
+
+.ab {
+    display: grid;
+    gap: 12px;
+}
+
+.ab h2 {
+    font-size: 1.0625rem;
     font-weight: 600;
-    color: #333;
-    font-size: 0.7rem;
+    line-height: 1.2;
 }
 
-.combined-results {
+.presets {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.preset-btn {
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
+    align-items: flex-start;
+    gap: 2px;
+    min-width: 0;
+    padding: 9px 11px 8px;
+    border: 1px solid var(--pool-rule);
+    border-radius: 10px;
+    background: var(--pool-raised);
+    color: var(--pool-ink);
+    line-height: 1.1;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.12s, border-color 0.12s, color 0.12s;
 }
 
-.combined-results .result-item {
-    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
-    border-left-color: #667eea;
+.p-name {
+    color: var(--pool-soft);
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
 }
 
-.combined-results .result-value {
-    color: #667eea;
-    font-weight: 700;
+.p-val {
+    font-size: 1.5rem;
+    font-weight: 600;
 }
 
-/* Footer */
-.app-footer {
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(10px);
-    border-top: 1px solid rgba(0, 0, 0, 0.1);
-    padding: 0.5rem;
+.preset-btn[aria-pressed="true"] {
+    background: var(--pool-ink);
+    border-color: var(--pool-ink);
+    color: var(--pool);
+}
+
+.preset-btn[aria-pressed="true"] .p-name {
+    color: var(--pool);
+}
+
+.ab-field {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    color: var(--pool-soft);
+    font-size: 1rem;
+}
+
+.ab-field input {
+    box-sizing: content-box;
+    width: 2.2ch;
+    margin: 0;
+    padding: 5px 8px;
+    border: 1px solid var(--pool-rule);
+    border-radius: 8px;
+    background: var(--pool-raised);
+    color: var(--pool-ink);
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.1;
     text-align: center;
-    margin-top: auto;
+    -webkit-appearance: none;
+    appearance: none;
 }
 
-.app-footer p {
-    color: #666;
-    font-size: 0.6rem;
-    margin: 0.1rem 0;
+.ab-field input[aria-invalid="true"] {
+    border-color: #ff9486;
+    color: #ffb7ac;
 }
 
-/* Responsive design */
-@media (max-width: 768px) {
-    .header-content {
-        flex-direction: column;
-        text-align: center;
-        gap: 0.5rem;
-    }
-    
-    .icon-circle {
-        width: 50px;
-        height: 50px;
-    }
-    
-    .icon-text {
-        font-size: 1rem;
-    }
-    
-    .app-title h1 {
-        font-size: 1.3rem;
-    }
-    
-    .main-content {
-        padding: 0.5rem;
-    }
-    
-    .section-header {
-        padding: 1rem;
-    }
-    
-    .section-header h2 {
-        font-size: 1.3rem;
-    }
-    
-    .alpha-beta-section,
-    .schedules-section,
-    .calculation-section {
-        padding: 1rem;
-    }
-    
-    .schedules-container {
-        grid-template-columns: 1fr;
-    }
-    
-    .schedule-card {
-        padding: 1rem;
-    }
-    
-    .preset-buttons {
-        flex-direction: column;
-    }
-    
-    .preset-btn {
-        min-width: auto;
-    }
-    
-    .custom-input {
-        flex-direction: column;
-        align-items: stretch;
-    }
-    
-    .custom-input input {
-        min-width: auto;
-    }
-    
-    .results-grid {
-        grid-template-columns: 1fr;
-    }
-    
-    .results-header {
-        flex-direction: column;
-        align-items: stretch;
-        text-align: center;
-    }
-    
-    .result-card {
-        padding: 1rem;
-    }
+.totals {
+    display: grid;
+    gap: 14px;
 }
 
-@media (max-width: 480px) {
-    .app-header {
-        padding: 0.75rem;
-    }
-    
-    .main-content {
-        padding: 0.25rem;
-    }
-    
-    .calculator-section {
-        border-radius: 12px;
-    }
-    
-    .section-header {
-        padding: 0.75rem;
-    }
-    
-    .alpha-beta-section,
-    .schedules-section,
-    .calculation-section {
-        padding: 0.75rem;
-    }
-    
-    .schedule-card {
-        padding: 0.75rem;
-    }
-    
-    .calculate-button {
-        padding: 0.75rem 1rem;
-        font-size: 1rem;
-    }
-    
-    .results-container {
-        padding: 1rem;
-    }
-    
-    .result-card {
-        padding: 0.75rem;
-    }
+.hero-label {
+    color: var(--pool-soft);
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.3;
 }
 
-/* Dark mode support */
-@media (prefers-color-scheme: dark) {
-    body {
-        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-        color: #e0e0e0;
-    }
-    
-    .app-header,
-    .app-footer {
-        background: rgba(26, 26, 46, 0.95);
-        border-color: rgba(255, 255, 255, 0.1);
-    }
-    
-    .calculator-section {
-        background: #1a1a2e;
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-    }
-    
-    .section-header {
-        background: linear-gradient(135deg, #667eea, #764ba2);
-    }
-    
-    .schedule-card {
-        background: #16213e;
-        border-color: #2a2a4a;
-    }
-    
-    .schedule-card:hover {
-        border-color: #667eea;
-        background: rgba(102, 126, 234, 0.1);
-    }
-    
-    .input-group input,
-    .custom-input input {
-        background: #16213e;
-        border-color: #2a2a4a;
-        color: #e0e0e0;
-    }
-    
-    .input-group input:focus,
-    .custom-input input:focus {
-        border-color: #667eea;
-    }
-    
-    .results-container {
-        background: #16213e;
-        border-color: #2a2a4a;
-    }
-    
-    .result-card {
-        background: #1a1a2e;
-        border-color: #2a2a4a;
-    }
-    
-    .result-item {
-        background: #16213e;
-    }
-    
-    .combined-results .result-item {
-        background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
-    }
+.hero-ab {
+    white-space: nowrap;
 }
 
-/* Print styles */
-@media print {
-    body {
-        background: white;
-        color: black;
+.hero-value {
+    color: var(--glow);
+    font-size: 4.25rem;
+    font-weight: 600;
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+}
+
+.hero-value .unit {
+    font-size: 0.4em;
+    font-weight: 500;
+    letter-spacing: 0;
+}
+
+.facts div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 0;
+    border-top: 1px solid var(--pool-rule);
+}
+
+.facts dt {
+    color: var(--pool-soft);
+    font-size: 1rem;
+}
+
+.facts dd {
+    font-size: 1.25rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.facts .unit {
+    font-size: 0.85em;
+    font-weight: 500;
+}
+
+/* ------------------------------------------------------------------- scale */
+
+.scale {
+    --track: var(--paper);
+    --phys: var(--rule-strong);
+    --seg-1: var(--calc);
+    --seg-2: var(--calc-mid);
+    --seg-3: var(--calc-pale);
+    --seg-ink-1: var(--sheet);
+    --seg-ink-2: var(--ink);
+    --seg-ink-3: var(--ink);
+    --seg-gap: var(--sheet);
+    --scale-ink: var(--ink-soft);
+    --scale-rule: var(--rule-strong);
+
+    display: grid;
+    gap: 4px;
+}
+
+.readout .scale {
+    --track: var(--pool-raised);
+    --phys: #8ea4c4;
+    --seg-1: var(--glow);
+    --seg-2: var(--glow-mid);
+    --seg-3: var(--glow-low);
+    --seg-ink-1: var(--pool);
+    --seg-ink-2: var(--pool);
+    --seg-ink-3: var(--pool-ink);
+    --seg-gap: var(--pool);
+    --scale-ink: var(--pool-soft);
+    --scale-rule: var(--pool-soft);
+}
+
+.scale-name {
+    color: var(--scale-ink);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.2;
+}
+
+.scale-name ~ .scale-name {
+    margin-top: 6px;
+}
+
+.bar {
+    display: flex;
+    height: 18px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: var(--track);
+}
+
+.bar-phys {
+    height: 7px;
+}
+
+.seg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 0;
+    overflow: hidden;
+    box-shadow: inset -1.5px 0 0 var(--seg-gap);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
+    transition: width 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.seg-1 { background: var(--seg-1); color: var(--seg-ink-1); }
+.seg-2 { background: var(--seg-2); color: var(--seg-ink-2); }
+.seg-3 { background: var(--seg-3); color: var(--seg-ink-3); }
+
+.bar-phys .seg {
+    background: var(--phys);
+}
+
+.seg.is-slim {
+    color: transparent;
+}
+
+.axis {
+    position: relative;
+    height: 27px;
+    margin-top: 5px;
+    border-top: 1px solid var(--scale-rule);
+}
+
+.tick {
+    position: absolute;
+    top: 0;
+    width: 1px;
+    height: 6px;
+    background: var(--scale-rule);
+}
+
+.tick-minor {
+    height: 3px;
+}
+
+.tick:last-child {
+    margin-left: -1px;
+}
+
+.tick b {
+    position: absolute;
+    top: 9px;
+    left: 0;
+    transform: translateX(-50%);
+    color: var(--scale-ink);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.tick:first-child b {
+    transform: none;
+}
+
+.tick:last-child b {
+    transform: translateX(-100%);
+    left: 1px;
+}
+
+.scale-flow {
+    padding: 14px 16px 10px;
+    background: var(--sheet);
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+}
+
+.scale-flow h2 {
+    margin-bottom: 8px;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+/* ------------------------------------------------------------------ method */
+
+.method {
+    display: grid;
+    gap: 10px;
+    max-width: 70ch;
+    padding: 8px 6px 0;
+    color: var(--ink-soft);
+    font-size: 1rem;
+}
+
+.method h2 {
+    color: var(--ink);
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.formula {
+    color: var(--ink);
+    font-size: 1.3125rem;
+    font-weight: 500;
+    line-height: 1.3;
+}
+
+.formula + p:not(.formula) {
+    margin-top: 4px;
+}
+
+.caution {
+    color: var(--ink);
+    font-weight: 500;
+}
+
+.colophon {
+    padding: 22px 6px 6px;
+    color: var(--ink-soft);
+    font-size: 0.9375rem;
+}
+
+/* ------------------------------------------- small screens: totals docked */
+
+@media (max-width: 1099.98px) {
+    .readout {
+        position: fixed;
+        z-index: 20;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        gap: 8px;
+        padding:
+            10px
+            max(14px, env(safe-area-inset-right, 0px))
+            calc(10px + env(safe-area-inset-bottom, 0px))
+            max(14px, env(safe-area-inset-left, 0px));
+        border-width: 1px 0 0;
+        border-radius: 16px 16px 0 0;
+        box-shadow: var(--pool-shadow);
     }
-    
-    .app-header,
-    .app-footer,
-    .calculate-button {
+
+    .readout > .scale {
         display: none;
     }
-    
-    .calculator-section {
+
+    .ab {
+        display: flex;
+        align-items: stretch;
+        gap: 6px;
+    }
+
+    .ab h2 {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .presets {
+        flex: 1 1 auto;
+        display: flex;
+        gap: 6px;
+        min-width: 0;
+    }
+
+    .preset-btn {
+        flex: 1 1 auto;
+        gap: 1px;
+        padding: 6px 8px 5px;
+        border-radius: 9px;
+    }
+
+    .p-name {
+        font-size: clamp(0.75rem, 3.5vw, 0.875rem);
+    }
+
+    .p-val {
+        font-size: 1.1875rem;
+    }
+
+    .ab-field {
+        flex: none;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .ab-field-long,
+    .ab-field .unit {
+        display: none;
+    }
+
+    .ab-field label {
+        font-size: 0.9375rem;
+    }
+
+    .ab-field input {
+        padding: 9px 7px;
+        font-size: 1.1875rem;
+    }
+
+    .totals {
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: end;
+        gap: 12px;
+    }
+
+    .hero-label {
+        font-size: 0.8125rem;
+    }
+
+    .hero-value {
+        font-size: 2.375rem;
+    }
+
+    .facts div {
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 0;
+        border: 0;
+        line-height: 1.22;
+    }
+
+    .facts dt {
+        font-size: 0.8125rem;
+    }
+
+    .facts dd {
+        min-width: 4.6em;
+        font-size: 1rem;
+        text-align: right;
+    }
+}
+
+@media (min-width: 700px) and (max-width: 1099.98px) {
+    .readout {
+        grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+        align-items: center;
+        column-gap: 28px;
+        padding-top: 12px;
+        padding-left: 24px;
+        padding-right: 24px;
+    }
+
+    .totals {
+        grid-template-columns: auto auto;
+        justify-content: end;
+        column-gap: 28px;
+    }
+
+    .p-name {
+        font-size: 0.875rem;
+    }
+
+    .preset-btn {
+        padding: 7px 12px 6px;
+    }
+}
+
+@media (min-width: 720px) {
+    .sheet {
+        padding: 6px 28px 22px;
+    }
+
+    .masthead {
+        padding: 20px 6px 16px;
+    }
+}
+
+/* ------------------------------------------- wide screens: totals alongside */
+
+@media (min-width: 1100px) {
+    .app {
+        padding-right: 24px;
+        padding-bottom: 40px;
+        padding-left: 24px;
+    }
+
+    .bench {
+        grid-template-columns: minmax(0, 1fr) 360px;
+        grid-template-areas:
+            "sheet readout"
+            "method readout";
+        column-gap: 24px;
+        row-gap: 20px;
+        align-items: start;
+    }
+
+    .sheet {
+        grid-area: sheet;
+    }
+
+    .method {
+        grid-area: method;
+    }
+
+    .readout {
+        grid-area: readout;
+        position: sticky;
+        top: 20px;
+    }
+
+    .scale-flow {
+        display: none;
+    }
+}
+
+/* ------------------------------------------------------------------ extras */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+@media print {
+    :root {
+        --paper: #ffffff;
+        --pool: #ffffff;
+        --pool-raised: #ffffff;
+        --pool-rule: #999999;
+        --pool-ink: #000000;
+        --pool-soft: #333333;
+        --glow: #000000;
+        --glow-mid: #555555;
+        --glow-low: #999999;
+    }
+
+    .app {
+        padding: 0;
+    }
+
+    .readout {
+        position: static;
         box-shadow: none;
-        border: 1px solid #ccc;
+    }
+
+    .keys,
+    .schedule-add,
+    .link-button,
+    .switch,
+    .scale-flow {
+        display: none !important;
     }
 }

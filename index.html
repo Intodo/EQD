@@ -2,256 +2,190 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LQ Calculator - BED & EQD2</title>
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#667eea">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>LQ Calculator - BED &amp; EQD2</title>
+    <meta name="description" content="Calculate BED and EQD2 for up to three radiotherapy schedules with the linear-quadratic model.">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f1f4f8" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#050b15" media="(prefers-color-scheme: dark)">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="LQ Calc">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="favicon.ico" sizes="32x32">
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <link rel="preload" href="fonts/barlow-semi-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/barlow-semi-condensed-500.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="styles.css">
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <link rel="icon" type="image/x-icon" href="favicon.ico">
 </head>
 <body>
-    <div class="container">
-        <header class="app-header">
-            <div class="header-content">
-                <div class="app-icon">
-                    <div class="icon-circle">
-                        <span class="icon-text">LQ</span>
-                    </div>
-                </div>
-                <div class="app-title">
-                    <h1>LQ Calculator</h1>
-                    <p>BED & EQD2 Calculator</p>
-                </div>
-            </div>
+    <div class="app">
+        <header class="masthead">
+            <h1 class="brand">
+                <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+                    <rect x="1" y="1" width="62" height="62" rx="14" fill="#06142a" stroke="#223d66" stroke-width="2"/>
+                    <path d="M16 13v36h36" fill="none" stroke="#35557f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M16 16L50 26" fill="none" stroke="#5b7ba8" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="0.1 6"/>
+                    <path d="M16 16Q33 21 50 47" fill="none" stroke="#66baff" stroke-width="5" stroke-linecap="round"/>
+                </svg>
+                LQ Calculator
+            </h1>
+            <p class="brand-line">BED and EQD2 for radiotherapy schedules</p>
         </header>
 
-        <main class="main-content">
-            <div class="calculator-section">
-                <div class="section-header">
-                    <h2>Radiobiology Calculator</h2>
-                    <p>Calculate BED and EQD2 for radiotherapy schedules</p>
+        <noscript><p class="noscript">This calculator needs JavaScript. Switch it on and reload the page.</p></noscript>
+
+        <main class="bench">
+            <section class="sheet" aria-labelledby="schedules-title">
+                <div class="sheet-head">
+                    <h2 id="schedules-title">Schedules</h2>
+                    <button type="button" class="link-button" id="clear-all">Clear all</button>
+                    <p class="sheet-hint">Fractions × dose per fraction = total dose. Blue numbers are calculated: type a total dose and the dose per fraction follows from it.</p>
                 </div>
 
-                <div class="alpha-beta-section">
-                    <h3>Alpha/Beta Ratio</h3>
-                    <div class="alpha-beta-controls">
-                        <div class="preset-buttons">
-                            <button class="preset-btn active" data-value="10">Tumor (10)</button>
-                            <button class="preset-btn" data-value="3">Late Effects (3)</button>
-                            <button class="preset-btn" data-value="2">Spinal Cord (2)</button>
-                        </div>
-                        <div class="custom-input">
-                            <label for="custom-alpha-beta">Custom α/β:</label>
-                            <input type="number" id="custom-alpha-beta" step="0.1" min="0.1" placeholder="Enter value">
-                        </div>
-                    </div>
-                </div>
+                <article class="schedule is-complete" data-schedule="1" aria-labelledby="title-1">
+                    <header class="schedule-head">
+                        <h3 id="title-1">Schedule 1</h3>
+                        <span class="tag" id="example-tag">Example</span>
+                        <label class="switch" for="include1">
+                            <input type="checkbox" class="schedule-active" id="include1" aria-labelledby="include-text-1 title-1" checked>
+                            <span class="switch-track" aria-hidden="true"></span>
+                            <span class="switch-text" id="include-text-1">In total</span>
+                        </label>
+                        <button type="button" class="link-button remove-schedule" id="remove-1" aria-labelledby="remove-1 title-1" data-schedule="1" hidden>Remove</button>
+                    </header>
 
-                <div class="schedules-section">
-                    <h3>Treatment Schedules</h3>
-                    <div class="schedules-container">
-                        <div class="schedule-card" data-schedule="1">
-                            <div class="schedule-header">
-                                <h4>Schedule 1</h4>
-                                <label class="checkbox-container">
-                                    <input type="checkbox" class="schedule-active" checked>
-                                    <span class="checkmark"></span>
-                                    Active
-                                </label>
-                            </div>
-                            <div class="schedule-inputs">
-                                <div class="input-group">
-                                    <label for="fractions1">Fractions</label>
-                                    <div class="fraction-presets">
-                                        <button type="button" class="fraction-btn" data-fractions="5" data-schedule="1">5</button>
-                                        <button type="button" class="fraction-btn" data-fractions="6" data-schedule="1">6</button>
-                                        <button type="button" class="fraction-btn" data-fractions="10" data-schedule="1">10</button>
-                                        <button type="button" class="fraction-btn" data-fractions="15" data-schedule="1">15</button>
-                                        <button type="button" class="fraction-btn" data-fractions="20" data-schedule="1">20</button>
-                                        <button type="button" class="fraction-btn" data-fractions="30" data-schedule="1">30</button>
-                                        <button type="button" class="fraction-btn" data-fractions="33" data-schedule="1">33</button>
-                                    </div>
-                                    <input type="number" id="fractions1" step="0.1" min="1" placeholder="30">
-                                </div>
-                                <div class="input-group">
-                                    <label for="dose-per-fraction1">Dose/Fx (Gy)</label>
-                                    <div class="dose-per-fraction-presets">
-                                        <button type="button" class="dose-per-fraction-btn" data-dose="1.8" data-schedule="1">1.8</button>
-                                        <button type="button" class="dose-per-fraction-btn" data-dose="2" data-schedule="1">2</button>
-                                        <button type="button" class="dose-per-fraction-btn" data-dose="3" data-schedule="1">3</button>
-                                        <button type="button" class="dose-per-fraction-btn" data-dose="4" data-schedule="1">4</button>
-                                        <button type="button" class="dose-per-fraction-btn" data-dose="4.5" data-schedule="1">4.5</button>
-                                        <button type="button" class="dose-per-fraction-btn" data-dose="5" data-schedule="1">5</button>
-                                        <button type="button" class="dose-per-fraction-btn" data-dose="5.5" data-schedule="1">5.5</button>
-                                        <button type="button" class="dose-per-fraction-btn" data-dose="6" data-schedule="1">6</button>
-                                        <button type="button" class="dose-per-fraction-btn" data-dose="7" data-schedule="1">7</button>
-                                        <button type="button" class="dose-per-fraction-btn" data-dose="8" data-schedule="1">8</button>
-                                        <button type="button" class="dose-per-fraction-btn" data-dose="9" data-schedule="1">9</button>
-                                        <button type="button" class="dose-per-fraction-btn" data-dose="10" data-schedule="1">10</button>
-                                    </div>
-                                    <input type="number" id="dose-per-fraction1" step="0.01" min="0.01" placeholder="2.0">
-                                </div>
-                                <div class="input-group">
-                                    <label for="dose1">Total Dose (Gy)</label>
-                                    <input type="number" id="dose1" step="0.1" min="0" placeholder="60">
-                                </div>
-                            </div>
+                    <div class="rx">
+                        <div class="cell cell-n">
+                            <label class="lab" for="fractions1">Fractions</label>
+                            <input class="num num-n" id="fractions1" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" spellcheck="false" maxlength="4" value="30" aria-describedby="note-1">
                         </div>
-
-                        <div class="schedule-card" data-schedule="2">
-                            <div class="schedule-header">
-                                <h4>Schedule 2</h4>
-                                <label class="checkbox-container">
-                                    <input type="checkbox" class="schedule-active" checked>
-                                    <span class="checkmark"></span>
-                                    Active
-                                </label>
-                            </div>
-                            <div class="schedule-inputs">
-                                <div class="input-group">
-                                    <label for="fractions2">Fractions</label>
-                                    <div class="fraction-presets">
-                                        <button type="button" class="fraction-btn" data-fractions="5" data-schedule="2">5</button>
-                                        <button type="button" class="fraction-btn" data-fractions="6" data-schedule="2">6</button>
-                                        <button type="button" class="fraction-btn" data-fractions="10" data-schedule="2">10</button>
-                                        <button type="button" class="fraction-btn" data-fractions="15" data-schedule="2">15</button>
-                                        <button type="button" class="fraction-btn" data-fractions="20" data-schedule="2">20</button>
-                                        <button type="button" class="fraction-btn" data-fractions="30" data-schedule="2">30</button>
-                                        <button type="button" class="fraction-btn" data-fractions="33" data-schedule="2">33</button>
-                                    </div>
-                                    <input type="number" id="fractions2" step="0.1" min="1" placeholder="30">
-                                </div>
-                                <div class="input-group">
-                                    <label for="dose-per-fraction2">Dose/Fx (Gy)</label>
-                                    <div class="dose-per-fraction-presets">
-                                        <button type="button" class="dose-per-fraction-btn" data-dose="1.8" data-schedule="2">1.8</button>
-                                        <button type="button" class="dose-per-fraction-btn" data-dose="2" data-schedule="2">2</button>
-                                        <button type="button" class="dose-per-fraction-btn" data-dose="3" data-schedule="2">3</button>
-                                        <button type="button" class="dose-per-fraction-btn" data-dose="4" data-schedule="2">4</button>
-                                        <button type="button" class="dose-per-fraction-btn" data-dose="4.5" data-schedule="2">4.5</button>
-                                        <button type="button" class="dose-per-fraction-btn" data-dose="5" data-schedule="2">5</button>
-                                        <button type="button" class="dose-per-fraction-btn" data-dose="5.5" data-schedule="2">5.5</button>
-                                        <button type="button" class="dose-per-fraction-btn" data-dose="6" data-schedule="2">6</button>
-                                        <button type="button" class="dose-per-fraction-btn" data-dose="7" data-schedule="2">7</button>
-                                        <button type="button" class="dose-per-fraction-btn" data-dose="8" data-schedule="2">8</button>
-                                        <button type="button" class="dose-per-fraction-btn" data-dose="9" data-schedule="2">9</button>
-                                        <button type="button" class="dose-per-fraction-btn" data-dose="10" data-schedule="2">10</button>
-                                    </div>
-                                    <input type="number" id="dose-per-fraction2" step="0.01" min="0.01" placeholder="2.0">
-                                </div>
-                                <div class="input-group">
-                                    <label for="dose2">Total Dose (Gy)</label>
-                                    <input type="number" id="dose2" step="0.1" min="0" placeholder="60">
-                                </div>
-                            </div>
+                        <div class="cell cell-d">
+                            <label class="lab" for="dose-per-fraction1"><span class="vh">Dose </span>Per fraction<span class="vh"> in gray</span></label>
+                            <span class="op" aria-hidden="true">×</span>
+                            <span class="measure">
+                                <input class="num num-d" id="dose-per-fraction1" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" spellcheck="false" maxlength="6" value="2" aria-describedby="note-1">
+                                <span class="unit" aria-hidden="true">Gy</span>
+                            </span>
                         </div>
-
-                        <div class="schedule-card" data-schedule="3">
-                            <div class="schedule-header">
-                                <h4>Schedule 3</h4>
-                                <label class="checkbox-container">
-                                    <input type="checkbox" class="schedule-active">
-                                    <span class="checkmark"></span>
-                                    Active
-                                </label>
+                        <div class="cell cell-D">
+                            <label class="lab" for="dose1">Total dose<span class="vh"> in gray</span></label>
+                            <span class="op" aria-hidden="true">=</span>
+                            <span class="measure">
+                                <input class="num num-D is-calculated" id="dose1" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" spellcheck="false" maxlength="7" value="60" aria-describedby="note-1">
+                                <span class="unit" aria-hidden="true">Gy</span>
+                            </span>
+                        </div>
+                        <div class="result">
+                            <div class="cell cell-E">
+                                <span class="lab">EQD2</span>
+                                <span class="val val-E"><span class="figure" id="eqd2-1">60.0</span><span class="unit"> Gy</span></span>
                             </div>
-                            <div class="schedule-inputs">
-                                <div class="input-group">
-                                    <label for="fractions3">Fractions</label>
-                                    <div class="fraction-presets">
-                                        <button type="button" class="fraction-btn" data-fractions="5" data-schedule="3">5</button>
-                                        <button type="button" class="fraction-btn" data-fractions="6" data-schedule="3">6</button>
-                                        <button type="button" class="fraction-btn" data-fractions="10" data-schedule="3">10</button>
-                                        <button type="button" class="fraction-btn" data-fractions="15" data-schedule="3">15</button>
-                                        <button type="button" class="fraction-btn" data-fractions="20" data-schedule="3">20</button>
-                                        <button type="button" class="fraction-btn" data-fractions="30" data-schedule="3">30</button>
-                                        <button type="button" class="fraction-btn" data-fractions="33" data-schedule="3">33</button>
-                                    </div>
-                                    <input type="number" id="fractions3" step="0.1" min="1" placeholder="30">
-                                </div>
-                                <div class="input-group">
-                                    <label for="dose-per-fraction3">Dose/Fx (Gy)</label>
-                                    <div class="dose-per-fraction-presets">
-                                        <button type="button" class="dose-per-fraction-btn" data-dose="1.8" data-schedule="3">1.8</button>
-                                        <button type="button" class="dose-per-fraction-btn" data-dose="2" data-schedule="3">2</button>
-                                        <button type="button" class="dose-per-fraction-btn" data-dose="3" data-schedule="3">3</button>
-                                        <button type="button" class="dose-per-fraction-btn" data-dose="4" data-schedule="3">4</button>
-                                        <button type="button" class="dose-per-fraction-btn" data-dose="4.5" data-schedule="3">4.5</button>
-                                        <button type="button" class="dose-per-fraction-btn" data-dose="5" data-schedule="3">5</button>
-                                        <button type="button" class="dose-per-fraction-btn" data-dose="5.5" data-schedule="3">5.5</button>
-                                        <button type="button" class="dose-per-fraction-btn" data-dose="6" data-schedule="3">6</button>
-                                        <button type="button" class="dose-per-fraction-btn" data-dose="7" data-schedule="3">7</button>
-                                        <button type="button" class="dose-per-fraction-btn" data-dose="8" data-schedule="3">8</button>
-                                        <button type="button" class="dose-per-fraction-btn" data-dose="9" data-schedule="3">9</button>
-                                        <button type="button" class="dose-per-fraction-btn" data-dose="10" data-schedule="3">10</button>
-                                    </div>
-                                    <input type="number" id="dose-per-fraction3" step="0.01" min="0.01" placeholder="2.0">
-                                </div>
-                                <div class="input-group">
-                                    <label for="dose3">Total Dose (Gy)</label>
-                                    <input type="number" id="dose3" step="0.1" min="0" placeholder="60">
-                                </div>
+                            <div class="cell cell-B">
+                                <span class="lab">BED</span>
+                                <span class="val val-B"><span class="figure" id="bed-1">72.0</span><span class="unit"> Gy<sub class="ab-now">10</sub></span></span>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <div class="calculation-section">
-                    <button id="calculate-btn" class="calculate-button">Calculate BED & EQD2</button>
-                    
-                    <div class="results-container">
-                        <div class="results-header">
-                            <h3>Results</h3>
-                            <div class="alpha-beta-display">
-                                <span>α/β = <span id="current-alpha-beta">10</span></span>
-                            </div>
+                    <p class="note" id="note-1"></p>
+
+                    <div class="keypad">
+                        <div class="keys keys-n" role="group" aria-label="Common numbers of fractions">
+                            <span class="keys-cap" aria-hidden="true">Fractions</span>
+                            <button type="button" class="key fraction-btn" data-fractions="5" data-schedule="1" aria-pressed="false">5</button>
+                            <button type="button" class="key fraction-btn" data-fractions="6" data-schedule="1" aria-pressed="false">6</button>
+                            <button type="button" class="key fraction-btn" data-fractions="10" data-schedule="1" aria-pressed="false">10</button>
+                            <button type="button" class="key fraction-btn" data-fractions="15" data-schedule="1" aria-pressed="false">15</button>
+                            <button type="button" class="key fraction-btn" data-fractions="20" data-schedule="1" aria-pressed="false">20</button>
+                            <button type="button" class="key fraction-btn" data-fractions="30" data-schedule="1" aria-pressed="true">30</button>
+                            <button type="button" class="key fraction-btn" data-fractions="33" data-schedule="1" aria-pressed="false">33</button>
                         </div>
-                        
-                        <div class="results-grid">
-                            <div class="result-card">
-                                <h4>Individual Schedules</h4>
-                                <div id="individual-results" class="results-list">
-                                    <!-- Individual results will be populated here -->
-                                </div>
-                            </div>
-                            
-                            <div class="result-card">
-                                <h4>Combined Results</h4>
-                                <div class="combined-results">
-                                    <div class="result-item">
-                                        <span class="result-label">Total EQD2:</span>
-                                        <span id="total-eqd2" class="result-value">-</span>
-                                    </div>
-                                    <div class="result-item">
-                                        <span class="result-label">Total BED:</span>
-                                        <span id="total-bed" class="result-value">-</span>
-                                    </div>
-                                    <div class="result-item">
-                                        <span class="result-label">Total Dose:</span>
-                                        <span id="total-dose" class="result-value">-</span>
-                                    </div>
-                                    <div class="result-item">
-                                        <span class="result-label">Total Fractions:</span>
-                                        <span id="total-fractions" class="result-value">-</span>
-                                    </div>
-                                </div>
-                            </div>
+                        <div class="keys keys-d" role="group" aria-label="Common doses per fraction in gray">
+                            <span class="keys-cap" aria-hidden="true">Gy per fraction</span>
+                            <button type="button" class="key dose-per-fraction-btn" data-dose="1.8" data-schedule="1" aria-pressed="false">1.8</button>
+                            <button type="button" class="key dose-per-fraction-btn" data-dose="2" data-schedule="1" aria-pressed="true">2</button>
+                            <button type="button" class="key dose-per-fraction-btn" data-dose="3" data-schedule="1" aria-pressed="false">3</button>
+                            <button type="button" class="key dose-per-fraction-btn" data-dose="4" data-schedule="1" aria-pressed="false">4</button>
+                            <button type="button" class="key dose-per-fraction-btn" data-dose="4.5" data-schedule="1" aria-pressed="false">4.5</button>
+                            <button type="button" class="key dose-per-fraction-btn" data-dose="5" data-schedule="1" aria-pressed="false">5</button>
+                            <button type="button" class="key dose-per-fraction-btn" data-dose="5.5" data-schedule="1" aria-pressed="false">5.5</button>
+                            <button type="button" class="key dose-per-fraction-btn" data-dose="6" data-schedule="1" aria-pressed="false">6</button>
+                            <button type="button" class="key dose-per-fraction-btn" data-dose="7" data-schedule="1" aria-pressed="false">7</button>
+                            <button type="button" class="key dose-per-fraction-btn" data-dose="8" data-schedule="1" aria-pressed="false">8</button>
+                            <button type="button" class="key dose-per-fraction-btn" data-dose="9" data-schedule="1" aria-pressed="false">9</button>
+                            <button type="button" class="key dose-per-fraction-btn" data-dose="10" data-schedule="1" aria-pressed="false">10</button>
                         </div>
                     </div>
+                </article>
+
+                <div class="schedule-add">
+                    <button type="button" class="add-button" id="add-schedule">Add a schedule</button>
                 </div>
-            </div>
+            </section>
+
+            <aside class="readout" aria-label="Alpha/beta ratio and totals">
+                <div class="ab">
+                    <h2 id="ab-title"><var>α/β</var> ratio</h2>
+                    <div class="presets" role="group" aria-labelledby="ab-title">
+                        <button type="button" class="preset-btn" data-value="10" aria-pressed="true"><span class="p-name">Tumor</span> <span class="p-val">10</span></button>
+                        <button type="button" class="preset-btn" data-value="3" aria-pressed="false"><span class="p-name">Late effects</span> <span class="p-val">3</span></button>
+                        <button type="button" class="preset-btn" data-value="2" aria-pressed="false"><span class="p-name">Spinal cord</span> <span class="p-val">2</span></button>
+                    </div>
+                    <div class="ab-field">
+                        <label for="custom-alpha-beta"><span class="ab-field-long">Any other value: </span><var>α/β</var> =</label>
+                        <input id="custom-alpha-beta" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" spellcheck="false" maxlength="5" value="10">
+                        <span class="unit" aria-hidden="true">Gy</span>
+                    </div>
+                </div>
+
+                <div class="totals">
+                    <div class="hero">
+                        <p class="hero-label">Total EQD2 <span class="hero-ab">at <var>α/β</var> = <span class="ab-now" id="current-alpha-beta">10</span> Gy</span></p>
+                        <p class="hero-value"><span class="figure" id="total-eqd2">60.0</span><span class="unit"> Gy</span></p>
+                    </div>
+                    <dl class="facts">
+                        <div>
+                            <dt>Total BED</dt>
+                            <dd><span class="figure" id="total-bed">72.0</span><span class="unit"> Gy<sub class="ab-now">10</sub></span></dd>
+                        </div>
+                        <div>
+                            <dt>Physical dose</dt>
+                            <dd><span class="figure" id="total-dose">60</span><span class="unit"> Gy</span></dd>
+                        </div>
+                        <div>
+                            <dt>Fractions</dt>
+                            <dd><span class="figure" id="total-fractions">30</span></dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <div class="scale" data-scale role="img" aria-label="Dose scale"></div>
+            </aside>
+
+            <section class="scale-flow" aria-labelledby="scale-title">
+                <h2 id="scale-title">Dose scale</h2>
+                <div class="scale" data-scale role="img" aria-label="Dose scale"></div>
+            </section>
+
+            <section class="method" aria-labelledby="method-title">
+                <h2 id="method-title">How it is calculated</h2>
+                <p class="formula">BED = <var>D</var> × (1 + <var>d</var> / (<var>α/β</var>))</p>
+                <p class="formula">EQD2 = BED / (1 + 2 / (<var>α/β</var>))</p>
+                <p><var>D</var> is the total dose and <var>d</var> the dose per fraction, both in Gy. The totals add the BED of every schedule that is switched on and convert the sum to EQD2, with one <var>α/β</var> for all schedules.</p>
+                <p>Overall treatment time, repopulation and recovery between courses are not part of this model.</p>
+                <p class="caution">For education and clinical reference. Check every result independently before it informs a treatment decision.</p>
+            </section>
         </main>
 
-        <footer class="app-footer">
-            <p>&copy; 2026 LQ Calculator - Radiobiology Tool</p>
-            <p>Based on Linear Quadratic Model</p>
+        <footer class="colophon">
+            <p>&copy; 2026 LQ Calculator, a radiobiology tool based on the linear-quadratic model.</p>
         </footer>
     </div>
 
+    <p class="vh" id="sr-summary" aria-live="polite"></p>
     <script src="script.js"></script>
 </body>
 </html>

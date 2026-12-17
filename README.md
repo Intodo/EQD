@@ -1,104 +1,98 @@
 # LQ Calculator - BED & EQD2 Calculator
 
-A modern, responsive web application for calculating Biologically Effective Dose (BED) and Equivalent Dose in 2 Gy fractions (EQD2) using the Linear Quadratic (LQ) model in radiobiology.
+A responsive web application for calculating the Biologically Effective Dose (BED) and the Equivalent Dose in 2 Gy fractions (EQD2) with the Linear Quadratic (LQ) model in radiobiology.
+
+Live: https://intodo.github.io/EQD/
 
 ## Features
 
-### 🧮 Core Functionality
-- **BED Calculation**: Calculate Biologically Effective Dose using the LQ model
-- **EQD2 Calculation**: Convert to equivalent dose in 2 Gy fractions
-- **Multiple Schedules**: Compare and combine up to 3 treatment schedules
-- **Flexible α/β Ratios**: Preset values for common tissue types + custom input
+### Core functionality
+- **BED and EQD2** for each schedule and for the sum of all schedules
+- **Up to three schedules**: start with one, add more, switch any of them in or out of the total
+- **α/β ratio**: presets for Tumor (10), Late effects (3) and Spinal cord (2), or any other value
+- **Either way round**: enter fractions and dose per fraction, or type a total dose and get the dose per fraction
+- **Dose scale**: EQD2 and physical dose of the schedules on one axis
 
-### 📱 Cross-Platform Compatibility
-- **Mobile Optimized**: Perfect for iPhone, iPad, and Android devices
-- **Desktop Ready**: Full functionality on all desktop browsers
-- **PWA Support**: Installable as a web app on mobile devices
-- **Offline Capable**: Works without internet connection after first load
-
-### 🎨 Modern UI/UX
-- **Responsive Design**: Adapts to any screen size
-- **Dark Mode Support**: Automatic dark/light theme switching
-- **Touch Optimized**: Smooth touch interactions on mobile devices
-- **Keyboard Shortcuts**: Quick access for power users
+### Works everywhere
+- **Phone, tablet, desktop**: on small screens the totals stay docked at the bottom
+- **Installable**: can be added to the home screen as a web app
+- **Offline**: works without a connection after the first visit
+- **Light and dark**: follows the system setting
+- **No third-party requests**: fonts and icons are part of the site
 
 ## Usage
 
-### Basic Calculation
-1. **Select α/β Ratio**: Choose from presets (Tumor: 10, Late Effects: 3, Spinal Cord: 1.5) or enter custom value
-2. **Enter Treatment Data**: 
-   - Total Dose (Gy)
-   - Number of Fractions
-   - Dose per Fraction (Gy) - auto-calculated from total dose/fractions
-3. **Activate Schedules**: Use checkboxes to include/exclude schedules
-4. **View Results**: See individual and combined BED/EQD2 values
+1. **Enter a schedule**: tap the keys for common values or type the numbers.
+   Fractions × dose per fraction = total dose. Blue numbers are calculated.
+   If you type the total dose instead, the dose per fraction follows from it.
+2. **Choose α/β**: tap a preset or type a value.
+3. **Read the result**: EQD2 and BED next to each schedule, the totals in the dark panel.
+4. **Add a schedule** to sum several courses. The "In total" switch leaves a schedule
+   out of the sum without deleting it, which is handy for comparing alternatives.
 
-### Advanced Features
-- **Auto-calculation**: Results update automatically as you type
-- **Schedule Comparison**: Compare up to 3 different treatment plans
-- **Combined Results**: See total BED, EQD2, dose, and fractions
-- **Real-time Updates**: All calculations happen instantly
+Results update as you type. "Clear all" empties the schedules.
 
-## Technical Details
+### Keyboard shortcuts
+- `Ctrl/Cmd + 1/2/3`: switch schedule 1/2/3 in or out of the total
+- `Enter`: leave the current field
 
-### LQ Model Equations
+## Technical details
+
+### LQ model equations
 - **BED = D × (1 + d/(α/β))**
   - D = total dose
   - d = dose per fraction
   - α/β = alpha/beta ratio
 
-- **EQD2 = BED / (1 + 2/α/β)**
-  - Converts to equivalent dose in 2 Gy fractions
+- **EQD2 = BED / (1 + 2/(α/β))**
+  - Converts to the equivalent dose in 2 Gy fractions
 
-### Browser Support
-- Chrome/Edge (latest)
-- Firefox (latest)
-- Safari (latest)
-- Mobile browsers (iOS Safari, Chrome Mobile)
+The totals add the BED of every schedule that is switched on and convert the sum to EQD2,
+with one α/β for all schedules. Overall treatment time, repopulation and recovery between
+courses are not part of this model.
 
-### PWA Features
-- Installable on mobile devices
-- Offline functionality
-- App-like experience
-- Automatic updates
+### Numbers
+- Calculations run at full precision; only the display is rounded.
+- BED and EQD2 are shown with one decimal, rounded half up (8.85 becomes 8.9).
+- The decimal point and the decimal comma are both accepted.
+
+### Browser support
+Current versions of Chrome, Edge, Firefox and Safari, including iOS Safari and Chrome on Android.
 
 ## Installation
 
-### Local Development
+### Local development
 1. Clone or download the files
-2. Open `index.html` in any modern web browser
-3. No server required - works offline!
+2. Open `index.html` in a browser, or serve the folder with any static web server
+   (offline support needs `http://localhost` or HTTPS)
 
-### Web Deployment
-1. Upload all files to any web server
-2. Ensure HTTPS for PWA features
-3. Access via URL
+### Web deployment
+Upload all files to any static host. All paths are relative, so the site also works in a
+sub-folder such as `https://user.github.io/EQD/`.
 
-### Mobile Installation
-1. Open the website on your mobile device
-2. Tap "Add to Home Screen" (iOS) or "Install App" (Android)
-3. Use like a native app
+### Mobile installation
+1. Open the website on your phone
+2. Choose "Add to Home Screen" (iOS) or "Install app" (Android)
 
-## File Structure
+## File structure
 ```
-eqd2web/
-├── index.html          # Main application
-├── styles.css          # Responsive styling
-├── script.js           # Calculator logic
-├── sw.js              # Service worker (PWA)
-├── manifest.json      # Web app manifest
-└── README.md          # This file
+├── index.html          # Page
+├── styles.css          # Design
+├── script.js           # Calculator logic and page behaviour
+├── sw.js               # Service worker (offline support)
+├── manifest.json       # Web app manifest
+├── favicon.ico
+├── icons/              # App icons
+└── fonts/              # Barlow Semi Condensed, STIX Two Text (italic) and their licences
 ```
 
-## Keyboard Shortcuts
-- `Ctrl/Cmd + Enter`: Calculate results
-- `Ctrl/Cmd + 1/2/3`: Toggle schedule 1/2/3
+## Credits
 
-## Contributing
+Typefaces: [Barlow Semi Condensed](https://github.com/jpt/barlow) by Jeremy Tribby and
+[STIX Two Text](https://github.com/stipub/stixfonts) by the STIX Fonts Project, both under the
+SIL Open Font License 1.1 (see `fonts/`).
 
-This is a standalone application designed to replicate the functionality of the LQ calc Android app. The code is open for educational and medical use.
-
-## Medical Disclaimer
+## Medical disclaimer
 
 This calculator is for educational and clinical reference purposes. Always verify calculations and consult with qualified medical professionals for clinical decisions.
 
