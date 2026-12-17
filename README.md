@@ -8,13 +8,13 @@ Live: https://intodo.github.io/EQD/
 
 ### Core functionality
 - **BED and EQD2** for each schedule and for the sum of all schedules
-- **Up to three schedules**: start with one, add more, switch any of them in or out of the total
-- **α/β ratio**: presets for Tumor (10), Late effects (3) and Spinal cord (2), or any other value
+- **Two α/β ratios side by side**: 10 and 3 to begin with; each field has presets for Tumor (10), Late effects (3) and Spinal cord (2) and takes any other value
+- **Up to four schedules**: two are there from the start, a third and a fourth can be added, and any of them can be switched in or out of the total
 - **Either way round**: enter fractions and dose per fraction, or type a total dose and get the dose per fraction
-- **Dose scale**: EQD2 and physical dose of the schedules on one axis
+- **Dose scale**: EQD2 at both ratios and the physical dose of the schedules on one axis
 
 ### Works everywhere
-- **Phone, tablet, desktop**: on small screens the totals stay docked at the bottom
+- **Phone, tablet, desktop**: on small screens both totals stay docked at the bottom
 - **Installable**: can be added to the home screen as a web app
 - **Offline**: works without a connection after the first visit
 - **Light and dark**: follows the system setting
@@ -25,15 +25,15 @@ Live: https://intodo.github.io/EQD/
 1. **Enter a schedule**: tap the keys for common values or type the numbers.
    Fractions × dose per fraction = total dose. Blue numbers are calculated.
    If you type the total dose instead, the dose per fraction follows from it.
-2. **Choose α/β**: tap a preset or type a value.
-3. **Read the result**: EQD2 and BED next to each schedule, the totals in the dark panel.
-4. **Add a schedule** to sum several courses. The "In total" switch leaves a schedule
-   out of the sum without deleting it, which is handy for comparing alternatives.
+2. **Choose α/β**: each of the two dark fields has its own ratio. Tap a preset or type a value.
+3. **Read the result**: EQD2 and BED for both ratios next to each schedule, the totals in the dark fields.
+4. **Fill in the second schedule** to sum two courses, or add a third and a fourth. The "In total"
+   switch leaves a schedule out of the sum without deleting it, which is handy for comparing alternatives.
 
 Results update as you type. "Clear all" empties the schedules.
 
 ### Keyboard shortcuts
-- `Ctrl/Cmd + 1/2/3`: switch schedule 1/2/3 in or out of the total
+- `Ctrl/Cmd + 1/2/3/4`: switch schedule 1/2/3/4 in or out of the total
 - `Enter`: leave the current field
 
 ## Technical details
@@ -47,9 +47,9 @@ Results update as you type. "Clear all" empties the schedules.
 - **EQD2 = BED / (1 + 2/(α/β))**
   - Converts to the equivalent dose in 2 Gy fractions
 
-The totals add the BED of every schedule that is switched on and convert the sum to EQD2,
-with one α/β for all schedules. Overall treatment time, repopulation and recovery between
-courses are not part of this model.
+A total adds the BED of every schedule that is switched on and converts the sum to EQD2.
+The two α/β fields work out the same schedules, each with its own ratio. Overall treatment
+time, repopulation and recovery between courses are not part of this model.
 
 ### Numbers
 - Calculations run at full precision; only the display is rounded.

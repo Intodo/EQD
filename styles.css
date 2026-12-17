@@ -1,7 +1,8 @@
 /* ==========================================================================
    LQ Calculator
    A dose worksheet set in DIN-style lettering. Ink is what you enter, blue is
-   what the calculator works out, and one dark panel carries the totals.
+   what the calculator works out, and two dark panels carry the totals, one
+   for each α/β ratio.
    ========================================================================== */
 
 @font-face {
@@ -60,19 +61,26 @@
     --rule-strong: #7c8ea8;
     --calc: #0a5fe0;         /* what the calculator works out */
     --calc-wash: #dbe9fd;
-    --calc-mid: #5f98ed;
-    --calc-pale: #a9c8f6;
     --bad: #b8322a;
 
-    --pool: #06142a;         /* the totals panel */
+    --pool: #06142a;         /* the totals panels */
     --pool-raised: #0f2545;
     --pool-rule: #223d66;
     --pool-ink: #edf4fe;
     --pool-soft: #a6b9d5;
     --glow: #66baff;
-    --glow-mid: #3f92de;
-    --glow-low: #2d6cae;
     --pool-shadow: 0 -10px 30px rgba(6, 20, 42, 0.18);
+
+    /* the schedules on the dose scale, strong and pale in turn */
+    --seg-1: #0a5fe0;
+    --seg-2: #8db6f2;
+    --seg-3: #1d4fae;
+    --seg-4: #bcd4f8;
+    --seg-ink-1: #ffffff;
+    --seg-ink-2: #0b1b33;
+    --seg-ink-3: #ffffff;
+    --seg-ink-4: #0b1b33;
+    --track: #e3e9f1;
 
     --font-ui: "Barlow Semi Condensed", "Barlow", "DIN Alternate", "Bahnschrift", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
     --font-math: "STIX Two Text", "STIX Two Math", "Cambria Math", "Times New Roman", serif;
@@ -90,8 +98,6 @@
         --rule-strong: #5a7093;
         --calc: #6cbdff;
         --calc-wash: #12305a;
-        --calc-mid: #3f8fd8;
-        --calc-pale: #2a639f;
         --bad: #ff9486;
 
         --pool: #0c2040;
@@ -100,9 +106,17 @@
         --pool-ink: #edf4fe;
         --pool-soft: #abbdd8;
         --glow: #7cc6ff;
-        --glow-mid: #4a9be4;
-        --glow-low: #3273b6;
         --pool-shadow: 0 -10px 30px rgba(0, 0, 0, 0.5);
+
+        --seg-1: #6cbdff;
+        --seg-2: #2a66a8;
+        --seg-3: #a8d8ff;
+        --seg-4: #1f4d82;
+        --seg-ink-1: #050b15;
+        --seg-ink-2: #edf4fe;
+        --seg-ink-3: #050b15;
+        --seg-ink-4: #edf4fe;
+        --track: #14233a;
     }
 }
 
@@ -117,8 +131,6 @@
     --rule-strong: #5a7093;
     --calc: #6cbdff;
     --calc-wash: #12305a;
-    --calc-mid: #3f8fd8;
-    --calc-pale: #2a639f;
     --bad: #ff9486;
 
     --pool: #0c2040;
@@ -127,9 +139,17 @@
     --pool-ink: #edf4fe;
     --pool-soft: #abbdd8;
     --glow: #7cc6ff;
-    --glow-mid: #4a9be4;
-    --glow-low: #3273b6;
     --pool-shadow: 0 -10px 30px rgba(0, 0, 0, 0.5);
+
+    --seg-1: #6cbdff;
+    --seg-2: #2a66a8;
+    --seg-3: #a8d8ff;
+    --seg-4: #1f4d82;
+    --seg-ink-1: #050b15;
+    --seg-ink-2: #edf4fe;
+    --seg-ink-3: #050b15;
+    --seg-ink-4: #edf4fe;
+    --track: #14233a;
 }
 
 /* -------------------------------------------------------------------- base */
@@ -425,9 +445,7 @@ sub {
     align-items: baseline;
 }
 
-.cell-n,
-.cell-E,
-.cell-B {
+.cell-n {
     grid-template-columns: auto;
     grid-template-areas:
         "lab"
@@ -437,8 +455,7 @@ sub {
 .cell > .lab { grid-area: lab; }
 .cell > .op { grid-area: op; }
 .cell > .num,
-.cell > .measure,
-.cell > .val { grid-area: val; }
+.cell > .measure { grid-area: val; }
 
 .lab {
     align-self: end;
@@ -525,50 +542,73 @@ sub {
     to { background-color: transparent; }
 }
 
+/* What the schedule is worth: one line for each α/β ratio */
+
 .result {
     flex: 1 0 100%;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 2px 28px;
-    margin-top: 4px;
+    margin-top: 6px;
 }
 
-.result .cell {
-    grid-template-columns: auto auto;
-    grid-template-areas: "lab val";
+.result table {
+    border-collapse: collapse;
+    border-spacing: 0;
 }
 
-.result .lab {
-    align-self: baseline;
-}
-
-.val {
-    color: var(--calc);
-    font-size: 1.5rem;
-    font-weight: 600;
-    line-height: 1.25;
+.result th,
+.result td {
+    padding: 0;
+    font-weight: 500;
+    text-align: right;
     white-space: nowrap;
 }
 
-.val .unit {
+.result thead th,
+.result tbody th {
+    color: var(--ink-soft);
+    font-size: 0.875rem;
+    line-height: 1.2;
+}
+
+.result thead th {
+    padding-bottom: 2px;
+}
+
+.result tbody th {
+    padding-right: 4px;
+    text-align: left;
+}
+
+.result td + td,
+.result th + th,
+.result th + td {
+    padding-left: 22px;
+}
+
+.result tbody td {
+    color: var(--calc);
+    font-size: 1.3125rem;
+    font-weight: 600;
+    line-height: 1.22;
+}
+
+.result .unit {
     color: inherit;
-    font-size: 0.9375rem;
+    font-size: 0.875rem;
 }
 
 /* nothing to show yet: a quiet dash without a unit */
 
-.schedule:not(.is-complete) .val {
+.schedule:not(.is-complete) .result tbody td {
     color: var(--ink-soft);
 }
 
-.schedule:not(.is-complete) .val .unit,
-.readout.is-empty .totals .unit {
+.schedule:not(.is-complete) .result .unit,
+.has-no-total .hero-value .unit,
+.has-no-total .side-value .unit,
+.has-no-total .scale-value .unit,
+.has-no-total .scale-fractions,
+.has-no-total .dock .unit {
     display: none;
-}
-
-.readout.is-empty .hero-value {
-    color: var(--pool-soft);
 }
 
 .note {
@@ -646,7 +686,7 @@ sub {
 
 .schedule.is-off h3,
 .schedule.is-off .num,
-.schedule.is-off .val {
+.schedule.is-off .result tbody td {
     color: var(--ink-soft);
 }
 
@@ -721,10 +761,9 @@ sub {
         max-width: 600px;
         grid-template-columns: repeat(12, minmax(0, 1fr));
     }
-
 }
 
-/* … and a still wider one reads as a single line, entry on the left, result on the right */
+/* … and a still wider one reads as a single line, entry on the left, results on the right */
 
 @container (min-width: 680px) {
     .rx {
@@ -733,37 +772,21 @@ sub {
 
     .result {
         flex: 0 1 auto;
-        align-items: flex-end;
-        align-items: last baseline;
-        gap: 26px;
         margin-top: 0;
         margin-left: auto;
+        padding-bottom: 5px;
     }
 
-    .result .cell {
-        grid-template-columns: auto;
-        grid-template-areas:
-            "lab"
-            "val";
-        justify-items: end;
-    }
-
-    .result .lab {
-        align-self: end;
+    .result tbody td {
+        font-size: 1.375rem;
+        line-height: 1.16;
     }
 
     .num {
         font-size: 2.5rem;
     }
 
-    .val {
-        padding-bottom: 3px;
-        font-size: 2.125rem;
-        line-height: 1.12;
-    }
-
-    .val .unit,
-    .rx .unit {
+    .rx .measure .unit {
         font-size: 1.125rem;
     }
 
@@ -793,35 +816,32 @@ sub {
     }
 }
 
-/* ----------------------------------------------------------------- readout */
+/* ---------------------------------------------------------------- readouts */
 
-.readout {
+.readouts {
     display: grid;
-    gap: 22px;
-    padding: 22px 24px 24px;
-    background: var(--pool);
-    border: 1px solid var(--pool-rule);
-    border-radius: 18px;
-    color: var(--pool-ink);
-}
-
-.readout :focus-visible {
-    outline-color: var(--pool-ink);
-}
-
-.readout .unit {
-    color: inherit;
-}
-
-.ab {
-    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
 }
 
-.ab h2 {
-    font-size: 1.0625rem;
-    font-weight: 600;
-    line-height: 1.2;
+/* One α/β ratio and the totals it gives */
+
+.panel {
+    display: grid;
+    gap: 14px;
+    padding: 16px 18px 15px;
+    background: var(--pool);
+    border: 1px solid var(--pool-rule);
+    border-radius: 16px;
+    color: var(--pool-ink);
+}
+
+.panel :focus-visible {
+    outline-color: var(--pool-ink);
+}
+
+.panel .unit {
+    color: inherit;
 }
 
 .presets {
@@ -834,11 +854,11 @@ sub {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 2px;
+    gap: 1px;
     min-width: 0;
-    padding: 9px 11px 8px;
+    padding: 7px 10px 6px;
     border: 1px solid var(--pool-rule);
-    border-radius: 10px;
+    border-radius: 9px;
     background: var(--pool-raised);
     color: var(--pool-ink);
     line-height: 1.1;
@@ -848,14 +868,17 @@ sub {
 }
 
 .p-name {
+    max-width: 100%;
+    overflow: hidden;
     color: var(--pool-soft);
-    font-size: 0.875rem;
+    font-size: clamp(0.75rem, 3.5vw, 0.875rem);
     font-weight: 500;
+    text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .p-val {
-    font-size: 1.5rem;
+    font-size: 1.25rem;
     font-weight: 600;
 }
 
@@ -869,24 +892,18 @@ sub {
     color: var(--pool);
 }
 
-.ab-field {
-    display: flex;
-    align-items: baseline;
-    gap: 6px;
-    color: var(--pool-soft);
-    font-size: 1rem;
-}
+/* the ratio is edited right where it is stated */
 
-.ab-field input {
+.ab-input {
     box-sizing: content-box;
     width: 2.2ch;
-    margin: 0;
-    padding: 5px 8px;
+    margin: 0 1px;
+    padding: 5px 7px;
     border: 1px solid var(--pool-rule);
     border-radius: 8px;
     background: var(--pool-raised);
     color: var(--pool-ink);
-    font-size: 1.25rem;
+    font-size: 1.125rem;
     font-weight: 600;
     line-height: 1.1;
     text-align: center;
@@ -894,30 +911,43 @@ sub {
     appearance: none;
 }
 
-.ab-field input[aria-invalid="true"] {
+.ab-input[aria-invalid="true"] {
     border-color: #ff9486;
     color: #ffb7ac;
 }
 
 .totals {
-    display: grid;
-    gap: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    align-items: last baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
 }
 
-.hero-label {
+.hero-label,
+.side-label {
     color: var(--pool-soft);
-    font-size: 1rem;
+    font-size: 0.9375rem;
     font-weight: 500;
     line-height: 1.3;
 }
 
-.hero-ab {
-    white-space: nowrap;
+.hero-label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 5px;
+    margin-bottom: 4px;
+}
+
+.hero-label .unit {
+    font-size: 0.9375rem;
 }
 
 .hero-value {
     color: var(--glow);
-    font-size: 4.25rem;
+    font-size: 3.5rem;
     font-weight: 600;
     line-height: 1.02;
     letter-spacing: -0.01em;
@@ -930,73 +960,84 @@ sub {
     letter-spacing: 0;
 }
 
-.facts div {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 7px 0;
-    border-top: 1px solid var(--pool-rule);
+.side {
+    margin-left: auto;
+    text-align: right;
 }
 
-.facts dt {
-    color: var(--pool-soft);
-    font-size: 1rem;
-}
-
-.facts dd {
-    font-size: 1.25rem;
+.side-value {
+    font-size: 1.375rem;
     font-weight: 600;
+    line-height: 1.2;
     white-space: nowrap;
 }
 
-.facts .unit {
-    font-size: 0.85em;
+.side-value .unit {
+    font-size: 0.82em;
     font-weight: 500;
 }
 
-/* ------------------------------------------------------------------- scale */
+.has-no-total .hero-value {
+    color: var(--pool-soft);
+}
+
+/* The dose scale: EQD2 at both ratios and the physical dose on one axis */
+
+.scale-card {
+    padding: 14px 18px 10px;
+    background: var(--sheet);
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+}
+
+.scale-card h2 {
+    margin-bottom: 10px;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
 
 .scale {
-    --track: var(--paper);
-    --phys: var(--rule-strong);
-    --seg-1: var(--calc);
-    --seg-2: var(--calc-mid);
-    --seg-3: var(--calc-pale);
-    --seg-ink-1: var(--sheet);
-    --seg-ink-2: var(--ink);
-    --seg-ink-3: var(--ink);
-    --seg-gap: var(--sheet);
-    --scale-ink: var(--ink-soft);
-    --scale-rule: var(--rule-strong);
-
     display: grid;
     gap: 4px;
 }
 
-.readout .scale {
-    --track: var(--pool-raised);
-    --phys: #8ea4c4;
-    --seg-1: var(--glow);
-    --seg-2: var(--glow-mid);
-    --seg-3: var(--glow-low);
-    --seg-ink-1: var(--pool);
-    --seg-ink-2: var(--pool);
-    --seg-ink-3: var(--pool-ink);
-    --seg-gap: var(--pool);
-    --scale-ink: var(--pool-soft);
-    --scale-rule: var(--pool-soft);
-}
-
-.scale-name {
-    color: var(--scale-ink);
-    font-size: 0.8125rem;
+.scale-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 12px;
+    color: var(--ink-soft);
+    font-size: 0.875rem;
     font-weight: 500;
-    line-height: 1.2;
+    line-height: 1.25;
 }
 
-.scale-name ~ .scale-name {
-    margin-top: 6px;
+.bar + .scale-row {
+    margin-top: 8px;
+}
+
+.scale-value {
+    color: var(--ink);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.scale-value .unit {
+    color: inherit;
+    font-size: 0.875rem;
+}
+
+.scale-fractions {
+    color: var(--ink-soft);
+    font-weight: 500;
+}
+
+.scale-fractions .figure {
+    color: var(--ink);
+    font-weight: 600;
 }
 
 .bar {
@@ -1013,12 +1054,12 @@ sub {
 
 .seg {
     display: flex;
+    flex: none;
     align-items: center;
     justify-content: center;
-    flex: none;
     width: 0;
     overflow: hidden;
-    box-shadow: inset -1.5px 0 0 var(--seg-gap);
+    box-shadow: inset -1.5px 0 0 var(--sheet);
     font-size: 0.75rem;
     font-weight: 600;
     line-height: 1;
@@ -1028,9 +1069,10 @@ sub {
 .seg-1 { background: var(--seg-1); color: var(--seg-ink-1); }
 .seg-2 { background: var(--seg-2); color: var(--seg-ink-2); }
 .seg-3 { background: var(--seg-3); color: var(--seg-ink-3); }
+.seg-4 { background: var(--seg-4); color: var(--seg-ink-4); }
 
 .bar-phys .seg {
-    background: var(--phys);
+    background: var(--rule-strong);
 }
 
 .seg.is-slim {
@@ -1040,8 +1082,8 @@ sub {
 .axis {
     position: relative;
     height: 27px;
-    margin-top: 5px;
-    border-top: 1px solid var(--scale-rule);
+    margin-top: 6px;
+    border-top: 1px solid var(--rule-strong);
 }
 
 .tick {
@@ -1049,7 +1091,7 @@ sub {
     top: 0;
     width: 1px;
     height: 6px;
-    background: var(--scale-rule);
+    background: var(--rule-strong);
 }
 
 .tick-minor {
@@ -1065,7 +1107,7 @@ sub {
     top: 9px;
     left: 0;
     transform: translateX(-50%);
-    color: var(--scale-ink);
+    color: var(--ink-soft);
     font-size: 0.8125rem;
     font-weight: 500;
     line-height: 1.2;
@@ -1077,22 +1119,14 @@ sub {
 }
 
 .tick:last-child b {
-    transform: translateX(-100%);
     left: 1px;
+    transform: translateX(-100%);
 }
 
-.scale-flow {
-    padding: 14px 16px 10px;
-    background: var(--sheet);
-    border: 1px solid var(--rule);
-    border-radius: 16px;
-}
+/* On small screens both totals stay docked at the bottom; a tap leads to their α/β field */
 
-.scale-flow h2 {
-    margin-bottom: 8px;
-    font-size: 1.0625rem;
-    font-weight: 600;
-    line-height: 1.2;
+.dock {
+    display: none;
 }
 
 /* ------------------------------------------------------------------ method */
@@ -1135,142 +1169,111 @@ sub {
     font-size: 0.9375rem;
 }
 
-/* ------------------------------------------- small screens: totals docked */
+/* --------------------------------------------------------- screen sizes */
 
 @media (max-width: 1099.98px) {
-    .readout {
+    .dock {
         position: fixed;
         z-index: 20;
         right: 0;
         bottom: 0;
         left: 0;
-        gap: 8px;
+        display: grid;
         padding:
-            10px
+            6px
             max(14px, env(safe-area-inset-right, 0px))
-            calc(10px + env(safe-area-inset-bottom, 0px))
+            calc(6px + env(safe-area-inset-bottom, 0px))
             max(14px, env(safe-area-inset-left, 0px));
-        border-width: 1px 0 0;
+        background: var(--pool);
+        border-top: 1px solid var(--pool-rule);
         border-radius: 16px 16px 0 0;
         box-shadow: var(--pool-shadow);
+        color: var(--pool-ink);
     }
 
-    .readout > .scale {
-        display: none;
-    }
-
-    .ab {
+    /* a line that grows too long wraps instead of cutting a number */
+    .dock-line {
         display: flex;
-        align-items: stretch;
-        gap: 6px;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: flex-end;
+        gap: 0 14px;
+        padding: 3px 0 4px;
+        cursor: pointer;
     }
 
-    .ab h2 {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
+    .dock-line + .dock-line {
+        border-top: 1px solid var(--pool-rule);
+    }
+
+    .dock-ab {
+        margin-right: auto;
+        color: var(--pool-soft);
+        font-size: 0.9375rem;
+        font-weight: 500;
         white-space: nowrap;
     }
 
-    .presets {
-        flex: 1 1 auto;
-        display: flex;
-        gap: 6px;
-        min-width: 0;
+    .dock-ab span {
+        color: var(--pool-ink);
+        font-size: 1.0625rem;
+        font-weight: 600;
     }
 
-    .preset-btn {
-        flex: 1 1 auto;
-        gap: 1px;
-        padding: 6px 8px 5px;
-        border-radius: 9px;
+    .dock-fig {
+        white-space: nowrap;
     }
 
-    .p-name {
-        font-size: clamp(0.75rem, 3.5vw, 0.875rem);
+    .dock-cap {
+        margin-right: 3px;
+        color: var(--pool-soft);
+        font-size: 0.8125rem;
+        font-weight: 500;
     }
 
-    .p-val {
-        font-size: 1.1875rem;
+    .dock-eqd2 {
+        color: var(--glow);
     }
 
-    .ab-field {
-        flex: none;
-        align-items: center;
-        gap: 5px;
+    .dock-eqd2 b {
+        font-size: 1.625rem;
+        font-weight: 600;
+        line-height: 1.15;
     }
 
-    .ab-field-long,
-    .ab-field .unit {
-        display: none;
+    .dock-bed b {
+        font-size: 1.0625rem;
+        font-weight: 600;
     }
 
-    .ab-field label {
-        font-size: 0.9375rem;
-    }
-
-    .ab-field input {
-        padding: 9px 7px;
-        font-size: 1.1875rem;
-    }
-
-    .totals {
-        grid-template-columns: minmax(0, 1fr) auto;
-        align-items: end;
-        gap: 12px;
-    }
-
-    .hero-label {
+    .dock .unit {
+        color: inherit;
         font-size: 0.8125rem;
     }
 
-    .hero-value {
-        font-size: 2.375rem;
-    }
-
-    .facts div {
-        justify-content: flex-end;
-        gap: 8px;
-        padding: 0;
-        border: 0;
-        line-height: 1.22;
-    }
-
-    .facts dt {
-        font-size: 0.8125rem;
-    }
-
-    .facts dd {
-        min-width: 4.6em;
-        font-size: 1rem;
-        text-align: right;
+    .has-no-total .dock-eqd2 {
+        color: var(--pool-soft);
     }
 }
 
 @media (min-width: 700px) and (max-width: 1099.98px) {
-    .readout {
-        grid-template-columns: minmax(0, auto) minmax(0, 1fr);
-        align-items: center;
+    .readouts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .scale-card {
+        grid-column: 1 / -1;
+    }
+
+    .dock {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         column-gap: 28px;
-        padding-top: 12px;
-        padding-left: 24px;
         padding-right: 24px;
+        padding-left: 24px;
     }
 
-    .totals {
-        grid-template-columns: auto auto;
-        justify-content: end;
-        column-gap: 28px;
-    }
-
-    .p-name {
-        font-size: 0.875rem;
-    }
-
-    .preset-btn {
-        padding: 7px 12px 6px;
+    .dock-line + .dock-line {
+        border-top: 0;
     }
 }
 
@@ -1284,8 +1287,6 @@ sub {
     }
 }
 
-/* ------------------------------------------- wide screens: totals alongside */
-
 @media (min-width: 1100px) {
     .app {
         padding-right: 24px;
@@ -1294,10 +1295,10 @@ sub {
     }
 
     .bench {
-        grid-template-columns: minmax(0, 1fr) 360px;
+        grid-template-columns: minmax(0, 1fr) 396px;
         grid-template-areas:
-            "sheet readout"
-            "method readout";
+            "sheet readouts"
+            "method readouts";
         column-gap: 24px;
         row-gap: 20px;
         align-items: start;
@@ -1311,14 +1312,14 @@ sub {
         grid-area: method;
     }
 
-    .readout {
-        grid-area: readout;
+    .readouts {
+        grid-area: readouts;
         position: sticky;
         top: 20px;
     }
 
-    .scale-flow {
-        display: none;
+    .p-name {
+        font-size: 0.875rem;
     }
 }
 
@@ -1342,24 +1343,21 @@ sub {
         --pool-ink: #000000;
         --pool-soft: #333333;
         --glow: #000000;
-        --glow-mid: #555555;
-        --glow-low: #999999;
     }
 
     .app {
         padding: 0;
     }
 
-    .readout {
+    .readouts {
         position: static;
-        box-shadow: none;
     }
 
     .keys,
     .schedule-add,
     .link-button,
     .switch,
-    .scale-flow {
+    .dock {
         display: none !important;
     }
 }

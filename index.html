@@ -79,14 +79,27 @@
                             </span>
                         </div>
                         <div class="result">
-                            <div class="cell cell-E">
-                                <span class="lab">EQD2</span>
-                                <span class="val val-E"><span class="figure" id="eqd2-1">60.0</span><span class="unit"> Gy</span></span>
-                            </div>
-                            <div class="cell cell-B">
-                                <span class="lab">BED</span>
-                                <span class="val val-B"><span class="figure" id="bed-1">72.0</span><span class="unit"> Gy<sub class="ab-now">10</sub></span></span>
-                            </div>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <td></td>
+                                        <th scope="col">EQD2</th>
+                                        <th scope="col">BED</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <th scope="row"><var>α/β</var> <span class="ab-now-a">10</span></th>
+                                        <td><span class="figure" id="eqd2-a-1">60.0</span><span class="unit"> Gy</span></td>
+                                        <td><span class="figure" id="bed-a-1">72.0</span><span class="unit"> Gy<sub class="ab-now-a">10</sub></span></td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row"><var>α/β</var> <span class="ab-now-b">3</span></th>
+                                        <td><span class="figure" id="eqd2-b-1">60.0</span><span class="unit"> Gy</span></td>
+                                        <td><span class="figure" id="bed-b-1">100.0</span><span class="unit"> Gy<sub class="ab-now-b">3</sub></span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </div>
                     </div>
 
@@ -126,55 +139,64 @@
                 </div>
             </section>
 
-            <aside class="readout" aria-label="Alpha/beta ratio and totals">
-                <div class="ab">
-                    <h2 id="ab-title"><var>α/β</var> ratio</h2>
-                    <div class="presets" role="group" aria-labelledby="ab-title">
-                        <button type="button" class="preset-btn" data-value="10" aria-pressed="true"><span class="p-name">Tumor</span> <span class="p-val">10</span></button>
-                        <button type="button" class="preset-btn" data-value="3" aria-pressed="false"><span class="p-name">Late effects</span> <span class="p-val">3</span></button>
-                        <button type="button" class="preset-btn" data-value="2" aria-pressed="false"><span class="p-name">Spinal cord</span> <span class="p-val">2</span></button>
+            <aside class="readouts" aria-label="Alpha/beta ratios and totals">
+                <section class="panel" id="panel-a" data-panel="a" aria-labelledby="panel-title-a">
+                    <h2 class="vh" id="panel-title-a">First alpha/beta ratio and its totals</h2>
+                    <div class="presets" role="group" aria-label="Typical ratios">
+                        <button type="button" class="preset-btn" data-panel="a" data-value="10" aria-pressed="true"><span class="p-name">Tumor</span> <span class="p-val">10</span></button>
+                        <button type="button" class="preset-btn" data-panel="a" data-value="3" aria-pressed="false"><span class="p-name">Late effects</span> <span class="p-val">3</span></button>
+                        <button type="button" class="preset-btn" data-panel="a" data-value="2" aria-pressed="false"><span class="p-name">Spinal cord</span> <span class="p-val">2</span></button>
                     </div>
-                    <div class="ab-field">
-                        <label for="custom-alpha-beta"><span class="ab-field-long">Any other value: </span><var>α/β</var> =</label>
-                        <input id="custom-alpha-beta" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" spellcheck="false" maxlength="5" value="10">
-                        <span class="unit" aria-hidden="true">Gy</span>
+                    <div class="totals">
+                        <div class="hero">
+                            <p class="hero-label">Total EQD2 at <label for="alpha-beta-a"><var>α/β</var> =</label> <input class="ab-input" id="alpha-beta-a" data-panel="a" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" spellcheck="false" maxlength="5" value="10"> <span class="unit" aria-hidden="true">Gy</span></p>
+                            <p class="hero-value"><span class="figure" id="total-eqd2-a">60.0</span><span class="unit"> Gy</span></p>
+                        </div>
+                        <div class="side">
+                            <p class="side-label">Total BED</p>
+                            <p class="side-value"><span class="figure" id="total-bed-a">72.0</span><span class="unit"> Gy<sub class="ab-now-a">10</sub></span></p>
+                        </div>
                     </div>
-                </div>
+                </section>
 
-                <div class="totals">
-                    <div class="hero">
-                        <p class="hero-label">Total EQD2 <span class="hero-ab">at <var>α/β</var> = <span class="ab-now" id="current-alpha-beta">10</span> Gy</span></p>
-                        <p class="hero-value"><span class="figure" id="total-eqd2">60.0</span><span class="unit"> Gy</span></p>
+                <section class="panel" id="panel-b" data-panel="b" aria-labelledby="panel-title-b">
+                    <h2 class="vh" id="panel-title-b">Second alpha/beta ratio and its totals</h2>
+                    <div class="presets" role="group" aria-label="Typical ratios">
+                        <button type="button" class="preset-btn" data-panel="b" data-value="10" aria-pressed="false"><span class="p-name">Tumor</span> <span class="p-val">10</span></button>
+                        <button type="button" class="preset-btn" data-panel="b" data-value="3" aria-pressed="true"><span class="p-name">Late effects</span> <span class="p-val">3</span></button>
+                        <button type="button" class="preset-btn" data-panel="b" data-value="2" aria-pressed="false"><span class="p-name">Spinal cord</span> <span class="p-val">2</span></button>
                     </div>
-                    <dl class="facts">
-                        <div>
-                            <dt>Total BED</dt>
-                            <dd><span class="figure" id="total-bed">72.0</span><span class="unit"> Gy<sub class="ab-now">10</sub></span></dd>
+                    <div class="totals">
+                        <div class="hero">
+                            <p class="hero-label">Total EQD2 at <label for="alpha-beta-b"><var>α/β</var> =</label> <input class="ab-input" id="alpha-beta-b" data-panel="b" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" spellcheck="false" maxlength="5" value="3"> <span class="unit" aria-hidden="true">Gy</span></p>
+                            <p class="hero-value"><span class="figure" id="total-eqd2-b">60.0</span><span class="unit"> Gy</span></p>
                         </div>
-                        <div>
-                            <dt>Physical dose</dt>
-                            <dd><span class="figure" id="total-dose">60</span><span class="unit"> Gy</span></dd>
+                        <div class="side">
+                            <p class="side-label">Total BED</p>
+                            <p class="side-value"><span class="figure" id="total-bed-b">100.0</span><span class="unit"> Gy<sub class="ab-now-b">3</sub></span></p>
                         </div>
-                        <div>
-                            <dt>Fractions</dt>
-                            <dd><span class="figure" id="total-fractions">30</span></dd>
-                        </div>
-                    </dl>
-                </div>
+                    </div>
+                </section>
 
-                <div class="scale" data-scale role="img" aria-label="Dose scale"></div>
+                <section class="scale-card" aria-labelledby="scale-title">
+                    <h2 id="scale-title">Dose scale</h2>
+                    <div class="scale" id="scale">
+                        <p class="scale-row"><span class="scale-name">EQD2 at <var>α/β</var> = <span class="ab-now-a">10</span> Gy</span><span class="scale-value"><span class="figure" data-mirror="total-eqd2-a">60.0</span><span class="unit"> Gy</span></span></p>
+                        <div class="bar bar-eqd2" data-bar="a" aria-hidden="true"></div>
+                        <p class="scale-row"><span class="scale-name">EQD2 at <var>α/β</var> = <span class="ab-now-b">3</span> Gy</span><span class="scale-value"><span class="figure" data-mirror="total-eqd2-b">60.0</span><span class="unit"> Gy</span></span></p>
+                        <div class="bar bar-eqd2" data-bar="b" aria-hidden="true"></div>
+                        <p class="scale-row"><span class="scale-name">Physical dose</span><span class="scale-value"><span class="figure" id="total-dose">60</span><span class="unit"> Gy</span><span class="scale-fractions"> in <span class="figure" id="total-fractions">30</span> <span id="fraction-word">fractions</span></span></span></p>
+                        <div class="bar bar-phys" data-bar="phys" aria-hidden="true"></div>
+                        <div class="axis" aria-hidden="true"></div>
+                    </div>
+                </section>
             </aside>
-
-            <section class="scale-flow" aria-labelledby="scale-title">
-                <h2 id="scale-title">Dose scale</h2>
-                <div class="scale" data-scale role="img" aria-label="Dose scale"></div>
-            </section>
 
             <section class="method" aria-labelledby="method-title">
                 <h2 id="method-title">How it is calculated</h2>
                 <p class="formula">BED = <var>D</var> × (1 + <var>d</var> / (<var>α/β</var>))</p>
                 <p class="formula">EQD2 = BED / (1 + 2 / (<var>α/β</var>))</p>
-                <p><var>D</var> is the total dose and <var>d</var> the dose per fraction, both in Gy. The totals add the BED of every schedule that is switched on and convert the sum to EQD2, with one <var>α/β</var> for all schedules.</p>
+                <p><var>D</var> is the total dose and <var>d</var> the dose per fraction, both in Gy. A total adds the BED of every schedule that is switched on and converts the sum to EQD2. The two <var>α/β</var> fields work out the same schedules, each with its own ratio.</p>
                 <p>Overall treatment time, repopulation and recovery between courses are not part of this model.</p>
                 <p class="caution">For education and clinical reference. Check every result independently before it informs a treatment decision.</p>
             </section>
@@ -183,6 +205,19 @@
         <footer class="colophon">
             <p>&copy; 2026 LQ Calculator, a radiobiology tool based on the linear-quadratic model.</p>
         </footer>
+    </div>
+
+    <div class="dock" aria-hidden="true">
+        <div class="dock-line" data-goto="panel-a">
+            <span class="dock-ab"><var>α/β</var> <span class="ab-now-a">10</span></span>
+            <span class="dock-fig dock-eqd2"><span class="dock-cap">EQD2</span> <b data-mirror="total-eqd2-a">60.0</b><span class="unit"> Gy</span></span>
+            <span class="dock-fig dock-bed"><span class="dock-cap">BED</span> <b data-mirror="total-bed-a">72.0</b><span class="unit"> Gy<sub class="ab-now-a">10</sub></span></span>
+        </div>
+        <div class="dock-line" data-goto="panel-b">
+            <span class="dock-ab"><var>α/β</var> <span class="ab-now-b">3</span></span>
+            <span class="dock-fig dock-eqd2"><span class="dock-cap">EQD2</span> <b data-mirror="total-eqd2-b">60.0</b><span class="unit"> Gy</span></span>
+            <span class="dock-fig dock-bed"><span class="dock-cap">BED</span> <b data-mirror="total-bed-b">100.0</b><span class="unit"> Gy<sub class="ab-now-b">3</sub></span></span>
+        </div>
     </div>
 
     <p class="vh" id="sr-summary" aria-live="polite"></p>
